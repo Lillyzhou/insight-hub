@@ -83,7 +83,7 @@ dialog::backdrop{background:#16264f49;backdrop-filter:blur(3px)}.helpTitle,.sear
 .outline{display:flex;align-items:center;gap:6px;border:1px solid #dae1f8;border-radius:8px;color:var(--blue);padding:7px 12px;font-size:13px}
 .outline:hover{background:var(--pale)}.outline .ic{width:15px;height:15px}
 .chip{position:absolute;right:9px;top:-12px;background:#e5f8ef;border:1px solid #8ed6bd;color:#037a58;font-size:12px;font-weight:600;padding:1px 8px;border-radius:7px}
-.hub.personal:not(.s2) .glyph,.cardTitle[data-mid="4"] .glyph{background:#5260dd;border-radius:24%;padding:3px}
+.hub.personal:not(.s2) .glyph,.cardTitle.core .glyph{background:#5260dd;border-radius:24%;padding:3px}
 @media(max-width:620px){
 .brand .logo svg{width:26px}.switch{padding:6px 1px;gap:5px;font-size:13px}
  .nav{gap:8px;justify-content:space-between}.lower{justify-content:space-between}
@@ -641,6 +641,54 @@ dialog.implDialog{width:min(648px,94vw);overscroll-behavior:contain}
  .world .node.shared .caption{margin-left:0}
  .world .node.shared.personal .role{display:none}
 }
+dialog.architect{width:min(960px,96vw);overflow:hidden}
+.architect[open]{display:flex;flex-direction:column;max-height:92dvh}
+.architect .helpTitle,.aeFoot{flex:none}
+.aeBody{display:grid;grid-template-columns:202px minmax(0,1fr);height:min(630px,70dvh);min-height:0}
+.aeBody aside,.aeMain,.aePreview{overflow:auto;overscroll-behavior:contain}
+.aeBody aside{padding:12px;background:#f7f9fe;border-right:1px solid var(--rule)}
+.aeBody aside button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:8px;padding:10px 12px;margin-bottom:3px;border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+.aeBody aside button:hover,.aeBody aside [aria-pressed=true]{background:#e7edff;color:var(--blue);font-weight:600}
+.aeBody aside small{font-size:12px}
+.aeMain,.aePreview{padding:20px 24px}
+.aeBody h3{font-size:16px}
+.aeFields{display:grid;grid-template-columns:2fr 3fr;gap:12px}
+.aeBody label{display:grid;gap:6px;font-size:13px;font-weight:550;margin-top:12px}
+.aeBody :is(input,textarea,select){display:block;border:1px solid #d5dfee;border-radius:8px;background:white;padding:9px 10px;width:100%;min-width:0;max-width:100%;font-size:14px;font-weight:400;line-height:1.4}
+.aeBody textarea{resize:vertical}
+.aeBody :is(input,textarea,select):focus{outline:2px solid #5060db40;border-color:#6a78e2}
+.aeTabs,.aeFoot,.aeMobile,.aePair,.aePoint{display:flex;align-items:center;gap:10px}
+.aeTabs{gap:18px;margin-top:14px;border-bottom:1px solid var(--rule)}
+.aeTabs button{padding:10px 0}
+.aeTabs button:not(.selected,.right){color:var(--muted)}
+.aeTabs .selected{border-bottom:2px solid var(--blue)}
+.aePoint,.aeEdge{padding:10px 0;border-bottom:1px solid var(--rule)}
+.aePoint>div{display:grid;grid-template-columns:2fr 3fr;gap:6px;flex:1;min-width:0}
+.aePoint select{width:92px}
+.aePair + .aePair{margin-top:6px}
+.aeBody .danger{color:#ac4444}
+.aeMobile{display:none}
+.aeFoot{padding:13px 22px;border-top:1px solid var(--rule);flex-wrap:wrap}
+#archError:not(:empty){width:100%;color:#a34115;font-size:13px}
+.aePreview{font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.aePreview svg{display:block;width:100%;background:#f6f8fd;border-radius:12px;margin:14px 0}
+.aePreview p,.aePreview ul{color:var(--muted);font-size:13px}
+.aePreview ul{padding-left:20px}
+.aePreview svg g[data-edge] text{font-size:14px;fill:#506480;stroke:#f6f8fd;stroke-width:5;paint-order:stroke}
+.aePreview textarea{width:100%;height:90px}
+.node>span:not(.chip){min-width:0}.node b,.node .role{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:740px){
+ .aeBody{display:flex;height:68dvh}.aeBody aside{display:none}.aeMain{width:100%}
+ .aeMobile{display:flex;margin-bottom:14px}.aeMobile button{flex:none;white-space:nowrap}.aeMain,.aePreview,.aeFoot{padding:12px}
+ .aeFoot small{width:100%;font-size:11px}
+ .aePoint>div,.aeFields{grid-template-columns:1fr}.aeFields{gap:0}
+ .aePoint,.aeTabs,.aePair{gap:6px}.aePoint select{width:70px}
+ .aeBody :is(input,textarea,select){padding:7px;font-size:13px}
+ .aeBody .plain{font-size:12px}.aeDrawing{overflow:auto}.aeDrawing button{display:block}.aeDrawing.zoomed svg{min-width:660px}
+ .aeTabs{flex-wrap:wrap}.aeTabs small{display:none}
+}
+
+@media(min-width:741px){.aeDrawing button{display:none}}
 </style>
 </head>
 <body>
@@ -708,7 +756,8 @@ const colors=[
  ['#3471ab','#669de2','#d4e7ff','#245178'],['#8045ce','#ae82ef','#e1d4ff','#5d3095']]
 let uid=0
 function glyph(n){
- n=n%11
+ n=graph.slots[n]??n
+ if(n>=11)n=0
  const [a,b,c,d]=colors[n],id='g'+(++uid),ink='url(#'+id+')'
  const plate=(y,top,side1,side2)=>`<g transform="translate(0,${y})"><path d="M6 30 34 45 62 30v6L34 51 6 36Z" fill="${side1}"/><path d="M34 45 62 30v6L34 51Z" fill="${side2}"/><path d="m6 30 28-15 28 15-28 15Z" fill="${top}"/></g>`
  const bar=(x,y,h)=>`<g transform="translate(${x},${y})"><path d="M0 0v-${h}l7 4V4Z" fill="${a}"/><path d="M7 4v-${h}l7-4V0Z" fill="${d}"/><path d="m0 -${h} 7 4 7-4-7-4Z" fill="${b}"/></g>`
@@ -746,13 +795,14 @@ const status=n=>'<span class="flex g8 s'+n+'txt"><i class="dot s'+n+'"></i>'+sta
 
 // 只向地图注入已发布记录，投稿和审核使用独立的本地状态。
 const data=JSON.parse($('#team-data').textContent)
-const architecture=data.map.architecture||{}
-const modules=Object.entries(data.map.modules).map(([name,points])=>{
+let architecture=data.map.architecture||{}
+const readModules=()=>Object.entries(data.map.modules).map(([name,points])=>{
  const info=architecture[name]
- return [name,info?.summary||'',points,points.map(p=>info?.topics[p]||'')]
+ return [name,info?.summary||'',[...points],points.map(p=>info?.topics?.[p]||'')]
 })
+const modules=readModules()
 const layout=['任务与规划','上下文管理','记忆与会话','模型交互','核心循环','工具调度','预算与权限','任务验证','轨迹与评测','执行环境','子任务编排']
-const matchesLayout=()=>modules.length===layout.length&&layout.every((name,i)=>modules[i][0]===name)
+const matchesLayout=()=>!!data.map.connections||layout.every(name=>modules.some(m=>m[0]===name))
 let canonical=matchesLayout()
 const point=(m,t)=>modules[m][2][t], total=m=>modules[m][2].length
 const members=new Map(data.members.map(({login,name})=>[login,name||login]))
@@ -806,15 +856,8 @@ function byQuestion(items){
 const compact=matchMedia('(max-width:740px)')
 // 前三行是运行路径。预算、授权和轨迹记录覆盖整个过程。
 const grid=[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,3],[1,2],[1,3],[2,2],[0,2]]
-function position(m){
- const [col,row]=grid[m]
- if(compact.matches)return row===3?{x:92+176*col,y:512,w:166,h:80}:
-  {x:57+123*col,y:60+154*row,w:104,h:108}
- return row===3?{x:353+434*col,y:581,w:406,h:90}:
-  {x:156+414*col,y:64+176*row,w:m===4?276:258,h:m===4?122:110}
-}
 // 起点、终点、桌面连线、标注、标注坐标、反馈标识、窄屏连线。
-const links=[
+const routes=[
  [0,1,'M285 64H439','目标与约束',363,52,0,'M109 60H126'],
  [2,1,'M855 64H701','恢复历史',777,52,1,'M251 60H234'],
  [4,2,'M660 179V163Q660 150 673 150H971Q984 150 984 137V121','保存状态',831,140,1,'M218 160V149Q218 137 230 137H291Q303 137 303 125V116'],
@@ -830,19 +873,79 @@ const links=[
  [10,4,'M177 361V353Q177 342 188 342H473Q484 342 484 331V303','汇总结果',315,361,1,'M70 314V306Q70 299 77 299H148Q155 299 155 292V270'],
  [4,7,'M550 301V359','提交验收',515,334,0,'M180 268V312'],
  [7,4,'M590 361V303','返回缺项',633,334,1,'M205 314V270']]
-const shared=[6,8]
+// slot 固定架构图的位置，改名、移除或追加模块不改变其他模块的连线。
+const across=slot=>slot===6||slot===8
+const defaultEdges=routes.map(([a,b,,label,,,feedback])=>[a,b,label,feedback])
+function diagram(slots,edges=defaultEdges){
+ const extra=slots.filter(s=>s>=grid.length)
+ const rows=Math.ceil(extra.length/3)
+ const shared=slots.flatMap((s,i)=>across(s)?[i]:[])
+ function position(m,small=compact.matches){
+  const s=slots[m],i=extra.indexOf(s)
+  const [col,row]=grid[s]||[i%3,3+Math.floor(i/3)]
+  if(small)return across(s)?{x:92+176*col,y:512+154*rows,w:166,h:80}:
+   {x:57+123*col,y:60+154*row,w:104,h:108}
+  return across(s)?{x:353+434*col,y:581+176*rows,w:406,h:90}:
+   {x:156+414*col,y:64+176*row,w:s===4?276:258,h:s===4?122:110}
+ }
+ // 自定义连接经卡片间的空隙绕行。
+ function path(a,b,small){
+  const A=position(a,small),B=position(b,small)
+  const dx=Math.sign(B.x-A.x),dy=Math.sign(B.y-A.y)
+  const offset=small?5:12
+  if(A.y===B.y&&Math.abs(A.x-B.x)<=(small?123:414)){
+   const x=A.x+dx*A.w/2,y=A.y-offset*dx,end=B.x-dx*(B.w/2+2)
+   return [`M${x} ${y}H${end}`,(x+end)/2,y-9*dx+4]
+  }
+  const x=A.x+(dx||dy)*offset,y=A.y+(dy||1)*A.h/2
+  const lane=A.y+(dy||1)*(small?77:88)+(a<b?-1:1)*5
+  const end=B.x-(dx||dy)*(B.w/2+2),turn=B.x-(dx||dy)*(small?61:207)
+  const by=B.y+(a<b?-1:1)*offset
+  return [`M${x} ${y}V${lane}H${turn}V${by}H${end}`,(x+turn)/2,lane-6]
+ }
+ const links=[]
+ for(const [from,to,label,k] of edges){
+  const a=slots.indexOf(from),b=slots.indexOf(to)
+  if(a<0||b<0||a===b)continue
+  const fixed=routes.find(([i,j])=>i===from&&j===to)
+  if(fixed)links.push([a,b,fixed[2],label,fixed[4],fixed[5],k,fixed[7]])
+  else{
+   const [line,x,y]=path(a,b,false)
+   links.push([a,b,line,label,x,y,k,path(a,b,true)[0]])
+  }
+ }
+ return {slots,links,shared,position,rows}
+}
+function moduleSlots(){
+ const used=new Set()
+ return modules.map(([name],i)=>{
+  let slot=architecture[name]?.slot??layout.indexOf(name)
+  if(slot<0||used.has(slot)){
+   slot=layout.length+i
+   while(used.has(slot))slot++
+  }
+  used.add(slot)
+  return slot
+ })
+}
+let graph=diagram(moduleSlots(),data.map.connections)
+const position=m=>graph.position(m)
 function scope(m){
- return shared.includes(m)?'覆盖全部运行模块':shared.map(i=>`<a href="${moduleUrl(i,-1)}">${esc(modules[i][0])}</a>`).join(' · ')
+ return graph.shared.includes(m)?'覆盖全部运行模块':graph.shared.map(i=>`<a href="${moduleUrl(i,-1)}">${esc(modules[i][0])}</a>`).join(' · ')
+}
+function edgeSVG(edges,small,prefix){
+ const palette=['#8598c6','#539b9f','#465be2']
+ const defs=palette.map((color,k)=>`<marker id="${prefix}${k}" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5 0 10 2.2 5Z" fill="${color}"/></marker>`).join('')
+ return '<defs>'+defs+'</defs>'+edges.map(([i,j,path,txt,x,y,k,narrow])=>
+  `<g data-edge="${i}-${j}"><title>${esc(txt)}</title><path d="${small?narrow:path}" fill="none" stroke="${palette[k]}" stroke-width="1.55" ${k?'stroke-dasharray="5 5"':''} marker-end="url(#${prefix}${k})"/><text x="${x}" y="${y}" text-anchor="middle">${esc(txt)}</text></g>`).join('')
+}
+function wire(){
+ return '<svg aria-hidden="true" class="wire" width="100%" height="100%">'+edgeSVG(graph.links,compact.matches,'end')+'</svg>'
 }
 
-function wire(){
- const palette=['#8598c6','#539b9f','#465be2']
- const defs=palette.map((color,k)=>'<marker id="end'+k+'" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5 0 10 2.2 5Z" fill="'+color+'"/></marker>').join('')
- return '<svg aria-hidden="true" class="wire" width="100%" height="100%"><defs>'+defs+'</defs>'+links.map(([i,j,path,txt,x,y,k,small])=>'<g data-edge="'+i+'-'+j+'"><title>'+txt+'</title><path d="'+(compact.matches?small:path)+'" fill="none" stroke="'+palette[k]+'" stroke-width="1.55" '+(k?'stroke-dasharray="5 5"':'')+' marker-end="url(#end'+k+')"/><text x="'+x+'" y="'+y+'" text-anchor="middle">'+txt+'</text></g>').join('')+'</svg>'
-}
 function highlight(m){
  document.querySelectorAll('[data-edge]').forEach(el=>{
- const near=shared.includes(m)||el.dataset.edge.split('-').includes(String(m))
+ const near=graph.shared.includes(m)||el.dataset.edge.split('-').includes(String(m))
  el.classList.toggle('off',m>=0&&!near)
  el.classList.toggle('lit',m>=0&&near)
  })
@@ -852,7 +955,7 @@ function tile(m){
  const nchange=owner&&release>0?n-score(m,release-1):0
  const change=nchange>0?'<span class="chip">新增 '+nchange+' 项</span>':''
  const present=owner?'<span class="caption"><span class="'+s+'txt">'+stateName[l]+'</span> '+n+' / '+pts.length+'</span><span class="progress">'+pts.map((_,i)=>'<i class="'+(active(m,i)?'lit':'')+'"></i>').join('')+'</span>':'<span class="caption">'+pts.length+' 个技术点<span class="count"> · '+forTopic(m,-1).length+' 条实践</span></span>'
- return `<button class="node ${shared.includes(m)?'shared ':''}${m===4?'hub ':''}${owner?'personal '+s:''}" data-mid="${m}" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">${change}${glyph(m)}<span><b>${esc(name)}</b><span class="role">${esc(architecture[name]?.role)}</span>${present}</span>${owner?icon(['Circle','CircleDashed','CircleCheck'][l],'stateicon '+s+'txt'):icon('ChevronRight','arr')}</button>`
+ return `<button class="node ${graph.shared.includes(m)?'shared ':''}${graph.slots[m]===4?'hub ':''}${owner?'personal '+s:''}" data-mid="${m}" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">${change}${glyph(m)}<span><b>${esc(name)}</b><span class="role">${esc(architecture[name]?.role)}</span>${present}</span>${owner?icon(['Circle','CircleDashed','CircleCheck'][l],'stateicon '+s+'txt'):icon('ChevronRight','arr')}</button>`
 }
 function legend(){
  const key=(v,c,dash)=>'<span><svg viewBox="0 0 31 12"><path d="M0 6H26" stroke="'+c+'" stroke-width="1.6" '+(dash?'stroke-dasharray="5 3"':'')+'/><path d="M24 2L31 6 24 10Z" fill="'+c+'"/></svg>'+v+'</span>'
@@ -887,10 +990,10 @@ function bindMap(){
 }
 
 function tree(){
- return '<div class="scroll"><div class="treeGrid">'+modules.map(([name,,ts],m)=>'<article class="branch"><button class="cardTitle" data-mid="'+m+'">'+glyph(m)+esc(name)+'<small class="right">'+(owner?score(m)+' / ':'')+ts.length+'</small></button><div class="sub">'+ts.map((t,i)=>'<button class="row" data-pt="'+m+'-'+i+'">'+(owner?'<i class="dot s'+(active(m,i)?2:0)+'"></i>':'')+esc(t)+(!owner&&forTopic(m,i).length?'<small class="right blue">'+forTopic(m,i).length+' 条</small>':'')+icon('ChevronRight','right')+'</button>').join('')+'</div></article>').join('')+'</div>'
+ return '<div class="scroll"><div class="treeGrid">'+modules.map(([name,,ts],m)=>'<article class="branch"><button class="cardTitle '+(graph.slots[m]===4?'core':'')+'" data-mid="'+m+'">'+glyph(m)+esc(name)+'<small class="right">'+(owner?score(m)+' / ':'')+ts.length+'</small></button><div class="sub">'+ts.map((t,i)=>'<button class="row" data-pt="'+m+'-'+i+'">'+(owner?'<i class="dot s'+(active(m,i)?2:0)+'"></i>':'')+esc(t)+(!owner&&forTopic(m,i).length?'<small class="right blue">'+forTopic(m,i).length+' 条</small>':'')+icon('ChevronRight','right')+'</button>').join('')+'</div></article>').join('')+'</div>'
 }
 function moduleGlyph(m){
- return `<span class="moduleGlyph g${m}">${glyph(m)}</span>`
+ return `<span class="moduleGlyph g${graph.slots[m]}">${glyph(m)}</span>`
 }
 const countRounds=entries=>entries.reduce((s,n)=>s+n.rounds.length,0)
 const countMembers=entries=>new Set(entries.map(n=>n.o)).size
@@ -925,10 +1028,10 @@ function filterPoint(i){
 }
 function moduleFlow(m){
  if(!canonical)return ''
- if(shared.includes(m))return '<div class="moduleFlow">'+scope(m)+'</div>'
+ if(graph.shared.includes(m))return '<div class="moduleFlow">'+scope(m)+'</div>'
  const row=(label,ids)=>ids.length?`<div><b>${label}</b>${ids.map(i=>`<a href="${mapUrl(i,-1)}">${esc(modules[i][0])}</a>`).join(' · ')}</div>`:''
- return '<div class="moduleFlow">'+row('接收自',links.filter(([,to])=>to===m).map(([from])=>from))
-  +row('发送至',links.filter(([from])=>from===m).map(([,to])=>to))+'</div>'
+ return '<div class="moduleFlow">'+row('接收自',graph.links.filter(([,to])=>to===m).map(([from])=>from))
+  +row('发送至',graph.links.filter(([from])=>from===m).map(([,to])=>to))+'</div>'
 }
 function publicIntro(m,t){
  const [name,summary,pts]=modules[m],records=forTopic(m,-1)
@@ -978,11 +1081,11 @@ function recordFoot(n){
  </div>`
 }
 function moduleRelations(m){
- if(shared.includes(m))return modules.map(([name],i)=>shared.includes(i)?'':`<a class="relation" href="${moduleUrl(i,-1)}">${esc(name)}<small>${m===6?'运行约束':'记录事件'}</small></a>`).join('')
- return links.filter(([from,to])=>from===m||to===m).map(([from,to,,label])=>{
+ if(graph.shared.includes(m))return modules.map(([name],i)=>graph.shared.includes(i)?'':`<a class="relation" href="${moduleUrl(i,-1)}">${esc(name)}<small>${graph.slots[m]===6?'运行约束':'记录事件'}</small></a>`).join('')
+ return graph.links.filter(([from,to])=>from===m||to===m).map(([from,to,,label])=>{
   const incoming=to===m,j=incoming?from:to
-  return `<a class="relation" href="${moduleUrl(j,-1)}" aria-label="${esc(modules[from][0])}，${label}，${esc(modules[to][0])}">
-   ${icon(incoming?'ArrowLeft':'ArrowRight')}<span>${esc(modules[j][0])}</span><small>${label}</small></a>`
+  return `<a class="relation" href="${moduleUrl(j,-1)}" aria-label="${esc(modules[from][0])}，${esc(label)}，${esc(modules[to][0])}">
+   ${icon(incoming?'ArrowLeft':'ArrowRight')}<span>${esc(modules[j][0])}</span><small>${esc(label)}</small></a>`
  }).join('')+'<div class="moduleFlow">'+scope(m)+'</div>'
 }
 function practiceFacts(n){
@@ -1310,7 +1413,7 @@ function drawHead(){
  ${navLink('#public/map','技术地图','Network',!owner&&['map','module'].includes(page))}
  ${navLink('#library','讨论台','UsersRound',page==='library')}
  ${navLink(viewer?home(viewer):'#members',viewer?'我的 Harness':'成员 Harness','Layers3',owner||page==='members')}
- ${viewer?navLink('#inbox','我的记录','Inbox',['inbox','post'].includes(page)):navLink('#review','审核管理','ShieldCheck',['review','reviewing'].includes(page))}
+ ${viewer?navLink('#inbox','我的记录','Inbox',['inbox','post'].includes(page)):navLink('#review','审核管理','ShieldCheck',['review','reviewing','architecture'].includes(page))}
  </nav>
  <div class="flex headRight">
  ${htmlBtn('id="search" aria-label="搜索"','','Search','action')}
@@ -1332,7 +1435,13 @@ function drawHead(){
 function drawMap(){
  main.className='main canvas'
  main.innerHTML=view?tree():'<div id="viewport"><div class="world">'+wire()+'<div class="crosscut">贯穿整个运行过程</div>'+modules.map((_,m)=>tile(m)).join('')+'</div></div><div class="lower">'+legend()+zoomButtons()+'</div>'
- if(!view)bindMap()
+ if(!view){
+  const extra=graph.rows*(compact.matches?154:176)
+  $('.world').style.height=((compact.matches?560:644)+extra)+'px'
+  $('.crosscut').style.top=((compact.matches?425:489)+extra)+'px'
+  $('.crosscut').hidden=!graph.shared.length
+  bindMap()
+ }
  drawPanel()
 }
 function drawMembers(){
@@ -1342,7 +1451,7 @@ function drawMembers(){
  <small>${mine(o).length} 条经验 · ${versions(o).length} 个版本</small>${icon('ChevronRight')}</a>`).join('')||blank('成员名单里还没有人，请联系仓库管理员。')}</div>`)
 }
 function summaryRow(n){
- return `<a class="poolitem" href="${recordLink(n)}"><span class="glyphBox g${n.m}">${glyph(n.m)}</span>
+ return `<a class="poolitem" href="${recordLink(n)}"><span class="glyphBox g${graph.slots[n.m]}">${glyph(n.m)}</span>
  <div class="grow"><div class="flex wrap g8"><small>${esc(n.module)} / ${esc(n.topic)}</small>
  <span class="tiny ${n.adopt?'adopted':''}">${stamp(n)}</span></div>
  <h3>${esc(n.title)}</h3><p>${esc(n.result)}</p></div>
@@ -1423,11 +1532,22 @@ document.addEventListener('click',e=>{
 })
 const lookup=id=>tasks.find(t=>t.id===id)
 const baseNotes=records.slice()
-const baseMap=JSON.stringify(modules)
+const baseTasks=tasks.map(({module,topic})=>[module,topic])
+const baseCatalog=data.map
+function remap(n,module=n.module,topic=n.topic){
+ const [name,title]=mappedPair(data.map,module,topic)
+ const m=modules.findIndex(x=>x[0]===name)
+ return {...n,module:name,topic:title,m,t:modules[m]?.[2].indexOf(title)??-1}
+}
 function updateRecords(){
- modules.splice(0,modules.length,...JSON.parse(baseMap))
+ data.map=state.catalog||baseCatalog
+ architecture=data.map.architecture||{}
+ modules.splice(0,modules.length,...readModules())
+ tasks.forEach((t,i)=>Object.assign(t,remap(t,...baseTasks[i])))
  for(const p of [...Object.values(state.items),...Object.values(state.drafts)]){
-  if(p?.module!=='工具与环境')continue
+  if(!p)continue
+  if(p.module&&p.topic)[p.module,p.topic]=mappedPair(data.map,p.module,p.topic)
+  if(p.module!=='工具与环境')continue
   const name=p.topic==='沙箱执行'?'执行环境':'工具调度'
   if(inMap(name,p.topic))p.module=name
  }
@@ -1439,7 +1559,8 @@ function updateRecords(){
   return {...t,implementation_url:post.implementation_url,module,topic,m,t:modules[m][2].indexOf(topic),issue:post.issue||t.issue,title:post.title||post.text.split(/[。！？\n]/)[0].slice(0,50)||t.issue,reflection:post.text,idea:post.method,limit:post.limit,reason:post.reason}
  }).reverse()
  canonical=matchesLayout()
- records.splice(0,records.length,...additions,...baseNotes)
+ graph=diagram(moduleSlots(),data.map.connections)
+ records.splice(0,records.length,...additions,...baseNotes.map(n=>remap(n)))
 }
 updateRecords()
 function persist(){
@@ -1469,7 +1590,7 @@ function codeBlock(t){
 const percent=(n,end)=>((end-n>0?'+':'')+Math.round((end-n)*100/n)+'%')
 function report(t){
  return `<section class="reportSheet">
- <div class="flex g12">${moduleGlyph(t.m)}<div><span class="muted">${t.module} / ${t.topic}</span><h2>${t.issue}</h2></div></div>
+ <div class="flex g12">${moduleGlyph(t.m)}<div><span class="muted">${esc(t.module)} / ${esc(t.topic)}</span><h2>${t.issue}</h2></div></div>
  <div class="labMeta">${esc(t.o)}　Harness ${t.version}　${t.dataset}　${t.model}</div>
  <table><thead><tr><th>评测指标</th><th>基线<small>${t.rounds[0].report}</small></th><th>本次<small>${t.id}</small></th><th>变化</th></tr></thead>
  <tbody><tr><th>通过题数</th><td>${t.a}/20</td><td>${t.b}/20</td><td>${t.b>t.a?'+':''}${t.b-t.a} 题</td></tr>
@@ -1501,7 +1622,7 @@ function picker(){
  <div id="missing" role="alert"></div></form>
  <div class="recent"><h2>我的模拟评测 · 仅已完成任务</h2>
  ${rows.map(t=>`<button data-flow="start" data-task="${t.id}" class="taskrow">
- ${moduleGlyph(t.m)}<span class="grow"><strong>${t.topic}</strong> <span class="taskId">${t.id}</span><span class="taskDesc">${t.issue}</span></span>
+ ${moduleGlyph(t.m)}<span class="grow"><strong>${esc(t.topic)}</strong> <span class="taskId">${t.id}</span><span class="taskDesc">${t.issue}</span></span>
  <span class="taskNumbers">${state.drafts[t.id]?'继续填写':state.items[t.id]?.status||'通过 '+t.b+'/20'}<small>Harness ${t.version}</small></span>${icon('ChevronRight')}</button>`).join('')}</div>
  </div>`,1)
  $('#findReport').onsubmit=e=>{
@@ -1579,7 +1700,7 @@ function queue(){
   const group=rows.filter(t=>state.items[t.id].status===label)
   return group.length?`<h3>${label==='已发布'?'团队精选':label} · ${group.length}</h3>${postRows(group)}`:''
  }).join('')
- shell(viewer?'我的记录':'审核管理',`<div class="sheet inbox">${list||blank(viewer?'还没有记录，点击「模拟投稿」开始。':'暂无推荐。切换到成员身份，推荐后再来审核。')}</div>`,0,viewer?addButton():action('identity','切换身份','','outline','UsersRound'))
+ shell(viewer?'我的记录':'审核管理',`<div class="sheet inbox">${list||blank(viewer?'还没有记录，点击「模拟投稿」开始。':'暂无推荐。切换到成员身份，推荐后再来审核。')}</div>`,0,viewer?addButton():editButton())
 }
 function outcome(t,p){
  const released=p.status==='已发布',sent=pending(p),local=p.status==='仅个人'
@@ -1592,7 +1713,7 @@ function inspectPost(t,p){
  const canDecide=!viewer&&pending(p)
  const assign=p.proposal?`<label>归类决定<select id="classify"><option value="">请选择归类</option><option value="accept">采纳建议 · ${esc(p.module)} / ${esc(p.topic)}</option>
  ${modules.map(([m,,points],i)=>points.map((v,j)=>`<option value="${i}-${j}">${esc(m)} / ${esc(v)}</option>`).join('')).join('')}</select></label>`:''
- const actions=canDecide?`${assign}<label for="opinion">收录理由或退回意见</label><textarea id="opinion" placeholder="核对两轮证据，这次经验能帮谁做什么决定？负结果也可收录。"></textarea><span id="reviewError" role="alert"></span>
+ const actions=canDecide?`<div class="flex g8 wrap">${editButton()}</div>${assign}<label for="opinion">收录理由或退回意见</label><textarea id="opinion" placeholder="核对两轮证据，这次经验能帮谁做什么决定？负结果也可收录。"></textarea><span id="reviewError" role="alert"></span>
  <div class="flex wrap g8 composeFoot">${action('return','退回修改',t.id,'outline right')}${action('publish','收录到团队精选',t.id,'primary','Check')}</div>`:''
  const history=p.events.map(e=>`<li><small>${stampTime(e.time)}</small>　${esc(e.label)}${e.msg?'<p>'+esc(e.msg)+'</p>':''}</li>`).join('')
  shell(canDecide?'审核经验':'经验记录',`${canDecide?'':outcome(t,p)}
@@ -1651,9 +1772,10 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-flow]')
  if(!el)return
  const {flow:k,task:id}=el.dataset,t=lookup(id)
- if(k==='identity')show('切换演练身份',`<div class="userList">${['demo-a','demo-b','reviewer'].map(user=>action('switch',(user==='reviewer'?'演示审核人':user+'（成员）')+(state.user===user?'　当前身份':''),user,'outline',user==='reviewer'?'ShieldCheck':'UserRound')).join('')}${action('reset','重新演练','','plain','RefreshCw')}</div>`)
+ if(k==='enterEditor')switchUser('reviewer','#architecture')
+ else if(k==='identity')show('切换演练身份',`<div class="userList">${['demo-a','demo-b','reviewer'].map(user=>action('switch',(user==='reviewer'?'演示审核人':user+'（成员）')+(state.user===user?'　当前身份':''),user,'outline',user==='reviewer'?'ShieldCheck':'UserRound')).join('')}${action('reset','重新演练','','plain','RefreshCw')}</div>`)
  else if(k==='switch')switchUser(id)
- else if(k==='reset')show('重新演练？',`<div class="userList">仅清除这个演练页里的草稿、投稿和审核记录，保留初始示例。<div class="flex g8">${htmlBtn('data-close','取消','','outline right')}${action('confirmReset','确认重置')}</div></div>`)
+ else if(k==='reset')show('重新演练？',`<div class="userList">仅清除这个演练页里的架构调整、草稿、投稿和审核记录，保留初始示例。<div class="flex g8">${htmlBtn('data-close','取消','','outline right')}${action('confirmReset','确认重置')}</div></div>`)
  else if(k==='confirmReset'){state={items:{},drafts:{}};updateRecords();switchUser('demo-a')}
  else if(!t)return
  else if(k==='start')start(id)
@@ -1679,9 +1801,236 @@ document.addEventListener('click',e=>{
 window.addEventListener('storage',e=>{
  if(e.key===key&&e.newValue){
   const other=JSON.parse(e.newValue)
-  state.items=other.items;state.drafts=other.drafts;updateRecords();route()
+  state.items=other.items;state.drafts=other.drafts;state.catalog=other.catalog;updateRecords();route()
  }
 })
+
+const editButton=()=>htmlBtn('data-architect','调整架构','Workflow','primary')
+function mappedPair(map,module,topic){
+ const row=map.moves?.find(([m,t])=>m===module&&t===topic)
+ return row?row.slice(2):[module,topic]
+}
+function openArchitect(){
+ if(viewer)return
+ const demoEditor=true
+ const draft=modules.map(([name,summary,points,notes],m)=>({
+  slot:graph.slots[m],name,summary,role:architecture[name]?.role||'',
+  points:points.map((title,i)=>({title,desc:notes[i]||'',was:[name,title]}))
+ }))
+ const before=JSON.stringify(draft)
+ const edges=graph.links.map(([i,j,,label,,,k])=>[draft[i].slot,draft[j].slot,label,k])
+ const previous=JSON.stringify(edges)
+ const refs=[...records,...tasks,...Object.values(state.items),...Object.values(state.drafts)]
+ const get=id=>draft.find(m=>m.slot===id)
+ const linked=p=>p.was&&refs.some(n=>n.module===p.was[0]&&n.topic===p.was[1])
+ const names=value=>draft.filter(m=>!across(m.slot)).map(m=>
+  `<option value="${m.slot}" ${m.slot===value?'selected':''}>${esc(m.name||'新模块')}</option>`).join('')
+ const nameOfModule=m=>esc(m.name||'新模块')
+ let selected=draft[0],tab='points',next=Math.max(10,...draft.map(m=>m.slot))+1
+ const dirty=()=>before!==JSON.stringify(draft)||previous!==JSON.stringify(edges)
+ const btn=(op,text,cls='plain')=>htmlBtn('data-op="'+op+'"',text,'',cls)
+ const error=msg=>{$('#archError').textContent=msg;return false}
+ const input=(field,value,placeholder,max)=>`<input data-field="${field}" aria-label="${placeholder}" placeholder="${placeholder}" maxlength="${max}" value="${esc(value)}">`
+ function pointRows(m){
+  return m.points.map((p,i)=>`<div class="aePoint" data-index="${i}">
+   <div>${input('title',p.title,'技术点名称',32)}${input('desc',p.desc,'技术点说明（选填）',180)}</div>
+   <select aria-label="移动技术点" data-move><option value="">移至…</option>${draft.filter(x=>x!==m).map(x=>`<option value="${x.slot}">${nameOfModule(x)}</option>`).join('')}</select>
+   ${btn('removePoint','移除','plain danger')}</div>`).join('')||blank('请新增技术点，或移除空模块。')
+ }
+ function edgeRows(m){
+  return edges.map(([a,b,label,k],i)=>a!==m.slot&&b!==m.slot?'':`<div class="aeEdge" data-index="${i}">
+   <div class="aePair"><select data-end="0" aria-label="起点">${names(a)}</select> → <select data-end="1" aria-label="终点">${names(b)}</select></div>
+   <div class="aePair">${input('label',label,'连线名称',8)}<select aria-label="连线类型" data-end="3"><option value="0">执行与数据流</option><option value="1" ${k?'selected':''}>状态与反馈</option></select>${btn('removeEdge','移除','plain danger')}</div></div>`).join('')||blank('还没有连线。')
+ }
+ function paint(){
+  const m=selected
+  if(across(m.slot))tab='points'
+  const index=draft.indexOf(m)
+  const side=draft.map((item,i)=>`<button type="button" data-choose="${i}" aria-pressed="${i===index}">${nameOfModule(item)}<small>${item.points.length}</small></button>`).join('')
+  const links=edges.filter(e=>e[0]===m.slot||e[1]===m.slot).length
+  show('调整架构',`<div class="aeBody"><aside>${side}${btn('addModule','＋ 新增模块')}</aside>
+   <div class="aeMain">
+   <div class="aeMobile"><select aria-label="选择模块" id="aeChoose">${draft.map((x,i)=>`<option value="${i}" ${m===x?'selected':''}>${nameOfModule(x)}</option>`).join('')}</select>${btn('addModule','＋ 新增模块')}</div>
+   <div class="flex between g8"><h3>${across(m.slot)?'全程模块':'运行模块'}</h3>${btn('removeModule','移除模块','plain danger')}</div>
+   <div class="aeFields"><label>模块名称${input('name',m.name,'模块名称',12)}</label><label>卡片副标题${input('role',m.role,'一句话说明职责',18)}</label></div>
+   <label>模块说明<textarea data-field="summary" rows="2" maxlength="360" placeholder="这个模块接收什么，负责什么，输出什么？">${esc(m.summary)}</textarea></label>
+   <div class="aeTabs">${btn('points','技术点 · '+m.points.length,tab==='points'?'plain selected':'plain')}
+   ${across(m.slot)?'<small>覆盖全部运行模块</small>':btn('edges','模块连线 · '+links,tab==='edges'?'plain selected':'plain')}
+   ${tab==='points'?btn('addPoint','＋ 新增技术点','plain right'):btn('addEdge','＋ 新增连线','plain right')}</div>
+   ${tab==='points'?pointRows(m):edgeRows(m)}
+   </div></div>
+   <div class="aeFoot"><span id="archError" role="alert"></span><small>${demoEditor?'演示修改仅在当前浏览器生效':'团队修改需在 GitHub 审核合并后生效'}</small>
+   ${btn('cancel','取消','outline right')}${btn('preview','预览调整','primary')}</div>`,'architect')
+  modal.querySelector('[data-close]').dataset.op='cancel'
+  modal.querySelector('.aeMain').scrollTop=0
+  modal.querySelector('[data-choose][aria-pressed=true]').scrollIntoView({block:'nearest'})
+ }
+ function valid(){
+  const seen=new Set(),paths=new Set()
+  for(const m of draft){
+   const name=m.name.trim()
+   if(!name||/^\d+$/.test(name)||Object.hasOwn(Object.prototype,name))return error('请填写有效的模块名称。')
+   if(seen.has(name))return error('模块名称重复，请检查「'+name+'」。')
+   seen.add(name)
+   if(!m.points.length)return error('请给「'+name+'」至少添加一个技术点。')
+   for(const p of m.points){
+    const title=p.title.trim(),path=JSON.stringify([name,title])
+    if(!title||Object.hasOwn(Object.prototype,title)||paths.has(path))return error('「'+name+'」有空白或重名的技术点。')
+    paths.add(path)
+   }
+  }
+  const pairs=new Set()
+  for(const [a,b,label] of edges){
+   if(a===b||pairs.has(a+'-'+b)||!label.trim())return error('请检查「'+get(a).name+'」的连线，起点和终点须不同，同向连线不能重复，名称不能为空。')
+   pairs.add(a+'-'+b)
+  }
+  return true
+ }
+ function collect(){
+  const map={...data.map,modules:{},architecture:{},moves:[],connections:edges.map(([a,b,l,k])=>[a,b,l.trim(),k])}
+  for(const m of draft){
+   const name=m.name.trim(),topics={}
+   for(const p of m.points){
+    const title=p.title.trim()
+    topics[title]=p.desc.trim()
+    if(!p.was)continue
+    const old=[p.was,...(data.map.moves||[]).filter(row=>row[2]===p.was[0]&&row[3]===p.was[1]).map(row=>row.slice(0,2))]
+    for(const [a,b] of old)if(a!==name||b!==title)map.moves.push([a,b,name,title])
+   }
+   map.modules[name]=m.points.map(p=>p.title.trim())
+   map.architecture[name]={slot:m.slot,role:m.role.trim(),summary:m.summary.trim(),topics}
+  }
+  map.tags=[...new Set([...Object.keys(map.modules),...map.tags])]
+  if(map.moves.some(([n,p])=>map.modules[n]?.includes(p)))return error('这个名称仍关联旧经验，请换一个名称，避免归属冲突。')
+  return map
+ }
+ function preview(){
+  if(!valid())return
+  const map=collect()
+  if(!map)return
+  const g=diagram(draft.map(m=>m.slot),map.connections)
+  const height=644+176*g.rows
+  const cards=draft.map((m,i)=>{
+   const {x,y,w,h}=g.position(i,false)
+   return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="15" fill="${m.slot===4?'#4555db':'#fff'}" stroke="#c6d1e8"/><g fill="${m.slot===4?'white':'#334362'}" text-anchor="middle"><text x="${x}" y="${y-2}" font-size="19" font-weight="600">${nameOfModule(m)}</text><text x="${x}" y="${y+26}" font-size="16">${m.points.length} 个技术点</text></g>`
+  }).join('')
+  const affected=records.filter(n=>map.moves.some(([a,b])=>n.module===a&&n.topic===b))
+  const list=map.moves.filter(([a,b])=>records.some(n=>n.module===a&&n.topic===b)).map(([a,b,c,d])=>`<li>${esc(a)} / ${esc(b)} → ${esc(c)} / ${esc(d)}</li>`).join('')
+  show('预览架构',`<div class="aePreview">
+   <div class="flex wrap between g8"><strong>${draft.length} 个模块 · ${draft.flatMap(m=>m.points).length} 个技术点 · ${edges.length} 条连线</strong>
+   <small>${affected.length} 条已有实践将随技术点转移</small></div>
+   ${list?'<ul>'+list+'</ul>':''}
+   <div class="aeDrawing">${btn('zoom','放大查看')}<svg viewBox="0 0 1140 ${height}" role="img" aria-label="调整后的架构图">${edgeSVG(g.links,false,'previewEnd')}${cards}</svg></div>
+   ${demoEditor?'<p>保存后公共地图和个人地图一起更新，仅影响当前浏览器。</p>':'<p>复制配置或下载 map.json，打开 GitHub 编辑页，替换文件内容，选择新分支并创建合并请求。审核合并后，团队地图自动更新。请先核对快照版本与主分支。</p>'}
+   </div><div class="aeFoot"><span id="archError" role="status"></span>${btn('back','继续编辑','outline')}${demoEditor?btn('save','确认保存','primary right'):btn('download','下载 map.json','outline')+btn('copy','复制配置','primary')+external(repo+'/edit/main/map.json','打开 GitHub 编辑页')}</div>`,'architect')
+  modal.querySelector('[data-close]').dataset.op='cancel'
+ }
+ function focusEnd(selector){
+  const el=[...modal.querySelectorAll(selector)].pop()
+  el?.focus();el?.scrollIntoView({block:'nearest'})
+ }
+ const handle=e=>{
+  if(!modal.classList.contains('architect'))return
+  const el=e.target.closest('button,select,input,textarea')
+  if(!el)return
+  const m=selected,i=Number(el.closest('[data-index]')?.dataset.index),d=el.dataset
+  const field=d.field
+  if(e.type==='input'&&field){
+   if(field==='label')edges[i][2]=el.value
+   else if(field==='title'||field==='desc')m.points[i][field]=el.value
+   else{
+    m[field]=el.value
+    if(field==='name'){
+     modal.querySelector('aside [aria-pressed=true]').firstChild.nodeValue=el.value||'新模块'
+     modal.querySelectorAll('.aeEdge option[value="'+m.slot+'"]').forEach(o=>{if(!o.closest('[data-end="3"]'))o.textContent=el.value||'新模块'})
+     $('#aeChoose').selectedOptions[0].textContent=el.value||'新模块'
+    }
+   }
+   return
+  }
+  if(e.type==='change'){
+   if(el.id==='aeChoose')selected=draft[+el.value]
+   else if('move'in d&&el.value){
+    const to=get(+el.value)
+    if(to.points.some(p=>p.title===m.points[i].title)){el.value='';return error('目标模块已有同名技术点。')}
+    to.points.push(...m.points.splice(i,1))
+    selected=to
+   }else if('end'in d){
+    const edge=edges[i],prev=edge[+d.end]
+    edge[+d.end]=+el.value
+    if(edge[0]===edge[1]||edges.some(x=>x!==edge&&x[0]===edge[0]&&x[1]===edge[1])){
+     edge[+d.end]=prev;el.value=prev;return error('不能连接自己或重复添加同向连线。')
+    }
+    if(!edge.slice(0,2).includes(m.slot))selected=get(edge[+d.end])
+   }else return
+   paint()
+   if('move'in d)focusEnd('[data-field=title]')
+   return
+  }
+  if(e.type!=='click'||el.tagName!=='BUTTON')return
+  e.stopPropagation()
+  if('choose'in d){selected=draft[+d.choose];tab='points';return paint()}
+  switch(d.op){
+   case 'points':case 'edges':tab=d.op;break
+   case 'addModule':
+    selected={slot:next++,name:'',role:'',summary:'',points:[{title:'',desc:''}]}
+    draft.push(selected);tab='points';paint();return focusEnd('[data-field=name]')
+   case 'removeModule':
+    if(draft.length===1)return error('至少保留一个模块。')
+    if(m.points.some(linked))return error('该模块关联已有记录，请先移走相关技术点。')
+    if(!confirm('从草稿移除该模块及其技术点、关联连线？'))return
+    for(let j=edges.length-1;j>=0;j--)if(edges[j][0]===m.slot||edges[j][1]===m.slot)edges.splice(j,1)
+    draft.splice(draft.indexOf(m),1);selected=draft[0];tab='points';break
+   case 'addPoint':m.points.push({title:'',desc:''});paint();return focusEnd('[data-field=title]')
+   case 'removePoint':
+    if(linked(m.points[i]))return error('已有记录使用这个技术点。可以改名或移动，不能直接移除。')
+    m.points.splice(i,1);break
+   case 'addEdge':{
+    const target=draft.find(x=>x!==m&&!across(x.slot)&&!edges.some(([a,b])=>a===m.slot&&b===x.slot))
+    if(!target)return error('没有其他可连接的运行模块。')
+    edges.push([m.slot,target.slot,'',0]);paint();return focusEnd('[data-field=label]')
+   }
+   case 'removeEdge':edges.splice(i,1);break
+   case 'preview':return preview()
+   case 'zoom':el.textContent=$('.aeDrawing').classList.toggle('zoomed')?'适应宽度':'放大查看';return
+   case 'back':break
+   case 'cancel':return cancel()
+   case 'save':{
+    if(viewer)return
+    const nextState={...state,catalog:collect()}
+    try{localStorage.setItem(key,JSON.stringify(nextState))}
+    catch{return error('保存失败，请检查浏览器的本地存储权限或可用空间。')}
+    const comment=$('#opinion')?.value,choice=$('#classify')?.value
+    const old=choice?.includes('-')?choice.split('-').map(Number):null
+    const pair=old?mappedPair(nextState.catalog,modules[old[0]][0],point(...old)):null
+    state=nextState;stored=true;updateRecords();modal.close()
+    if(page==='reviewing'){
+     route()
+     if($('#opinion'))$('#opinion').value=comment||''
+     if($('#classify')){
+      const index=pair&&modules.findIndex(x=>x[0]===pair[0])
+      $('#classify').value=pair&&index>=0?index+'-'+modules[index][2].indexOf(pair[1]):choice||''
+     }
+    }else go('#public/map')
+    toast('架构已保存到此浏览器')
+    return
+   }
+   default:return
+  }
+  paint()
+ }
+ function cancel(){
+  if(!dirty()||confirm('放弃这次未保存的架构调整？'))modal.close()
+ }
+ for(const event of ['input','change','click'])modal.addEventListener(event,handle)
+ modal.oncancel=e=>{e.preventDefault();cancel()}
+ modal.addEventListener('close',()=>{
+  for(const event of ['input','change','click'])modal.removeEventListener(event,handle)
+  modal.oncancel=null
+ },{once:true})
+ paint()
+}
+
 
 function search(){
  show('搜索全站',`<label class="searchbox">${icon('Search')}<input type="search" placeholder="搜索示例成员、技术点、实践或资料"></label><div class="results"></div>`)
@@ -1734,7 +2083,11 @@ function route(){
  panel.innerHTML=''
  drawHead()
  if((personal&&!members.has(owner))||(page==='note'&&!n)||(page==='module'&&picked<0)||(!owner&&['notes','history','eval'].includes(page)))page='missing'
- if(['upload','write','preview','post','inbox','review','reviewing'].includes(page))drawWorkflow(parts[0])
+ if(page==='architecture'){
+  if(viewer)shell('调整架构',`<div class="sheet inbox"><p>需要切换到演示审核人身份。改动仅在当前浏览器中生效。</p>${action('enterEditor','切换为审核人并调整架构','','primary','ShieldCheck')}</div>`)
+  else{queue();openArchitect()}
+ }
+ else if(['upload','write','preview','post','inbox','review','reviewing'].includes(page))drawWorkflow(parts[0])
  else if(page==='map')drawMap()
  else if(page==='members')drawMembers()
  else if(page==='module')drawModule()
@@ -1749,7 +2102,8 @@ document.addEventListener('click',e=>{
  if(!el)return
  const d=el.dataset
  if(modal.contains(el)&&el.hash&&el.getAttribute('href').startsWith('#'))modal.close()
- if(el.id==='search')search()
+ if('architect'in d)openArchitect()
+ else if(el.id==='search')search()
  else if('close' in d)modal.close()
  else if('new' in d)go(viewer?'#upload':'#review')
  else if('download' in d){
@@ -1780,7 +2134,7 @@ document.addEventListener('change',e=>{
 })
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!modal.open&&!panel.hidden)panel.querySelector('[data-dismiss]').click()
- if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}
+ if(!modal.matches('dialog.architect[open]')&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}
 })
 window.addEventListener('hashchange',route)
 window.addEventListener('resize',scale)
