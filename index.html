@@ -565,6 +565,20 @@ dialog.wideForm{width:min(740px,95vw)}
  .teamDoor{margin-bottom:22px}
 }
 @media(max-width:520px){.teamLinks>span,.teamLinks>.ic{display:none}.teamLinks{gap:18px}}
+.insightFields{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+.insightFields label,.work .insightFields label{font-size:14px;font-weight:600;display:block}
+.insightFields input:not([hidden]),.insightFields textarea,.writing select,.journal select{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;font-family:inherit;font-size:14px;font-weight:400;line-height:1.65;padding:9px 12px;border:1px solid #cad3e4;border-radius:8px;background:white;color:var(--ink);resize:vertical;margin:5px 0}
+.insightFields details,.work .insightFields details{margin:0;padding:6px 0}.insightFields summary{cursor:pointer;color:#415478;font-size:14px}
+.insightFields small:empty{display:none}.insightFields .plain{font-size:13px;color:var(--blue)}
+.insightFields [hidden]{display:none}.method small .ext,.journal .ext{color:var(--blue)}
+.journal{max-width:800px;margin:auto;line-height:1.7;overflow-wrap:anywhere}
+.journal .paper{padding:clamp(15px,3vw,30px);margin-bottom:16px}
+.journal h2{font-size:17px;margin:0 0 8px}.journal p{margin:6px 0 16px}.journal .insightFields{margin:16px 0}
+.journal .experiment{margin-bottom:18px}.journal [role=alert]{color:#98420c}.journal input[type=file]{max-width:100%}
+.journal .noticeLine{padding:12px;background:#f0f4ff;color:#405394;border-radius:8px;margin:12px 0}
+.codeblock details{margin-top:10px}.codeblock summary{cursor:pointer;color:var(--blue)}.inbox h3{padding-top:15px}.inbox .taskrow{padding:14px 0}
+.flowSteps{flex-wrap:wrap}.writing .insightFields textarea{min-height:85px}
+@media(max-width:420px){.flowSteps{gap:6px}.flowSteps i{display:none}.flowSteps span{gap:3px;font-size:11px}.flowSteps b{height:17px;width:17px}.work .footSim{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -683,7 +697,7 @@ const modules=Object.entries(data.map.modules).map(([name,points])=>{
  const d=descriptions.find(([label])=>name===label)
  return [name,d?.[1]||'',points,points.map(p=>d?.[3][d[2].indexOf(p)]||'')]
 })
-const canonical=modules.length===descriptions.length&&modules.every(([name],i)=>name===descriptions[i][0])
+let canonical=modules.length===descriptions.length&&modules.every(([name],i)=>name===descriptions[i][0])
 const point=(m,t)=>modules[m][2][t], total=m=>modules[m][2].length
 const members=new Map(data.members.map(({login,name})=>[login,name||login]))
 const books=data.knowledge.map(({login,entry})=>({...entry,o:login}))
@@ -908,7 +922,7 @@ function moduleRelations(m){
  }).join('')
 }
 function practiceFacts(n){
- return facts([['技术问题',n.issue],['实测变化',n.result],['经验与反思',n.reflection],['适用边界',n.limit],['技术方案',n.idea]])
+ return facts([['技术问题',n.issue],['收录理由',n.reason],['实测变化',n.result],['经验与反思',n.reflection],['适用边界',n.limit],['技术方案',n.idea]])
 }
 function drawModule(){
  const m=picked,t=topic,[name,summary,pts,notes]=modules[m]
@@ -968,12 +982,12 @@ function drawLibrary(){
   ['q-a','CircleHelp','提问求助','说说难点，标记有用的答案。'],
   ['general','UsersRound','自由讨论','聊想法，推荐论文或开源项目。']
  ]
- section('讨论台','用受邀的 GitHub 账号参与，内容仅团队可见。',teamLink('discussions','查看全部讨论','primary'),`
+ section('讨论台','用受邀的 GitHub 账号发帖或回复，无需评测 ID。讨论仅团队可见。',teamLink('discussions','查看全部讨论','primary'),`
  <div class="booklist teamDoor">
  <div class="postChoices">${prompts.map(([category,glyph,title,desc],i)=>teamLink('discussions/new?category='+category,
   `<span class="bookIcon tone${[4,2,3][i]}">${icon(glyph)}</span><span><b>${title}</b><small>${desc}</small></span>`,'postChoice')).join('')}</div>
  <div class="teamLinks flex wrap">${icon('ShieldCheck')}<span>团队专区</span>
- ${teamLink('tree/codex/team-view','团队技术地图')}${teamLink('blob/main/README.md','正式投稿指南')}</div>
+ ${teamLink('tree/codex/team-view','团队技术地图')}${teamLink('blob/codex/team-view/index.html','下载个人经验池网页')}${teamLink('blob/main/README.md','正式投稿指南')}</div>
  </div>
  <h2 class="publicExamples">公开示例</h2>
  <div class="filters">
@@ -999,17 +1013,99 @@ function drawLibrary(){
 function facts(rows){
  return '<dl class="facts">'+rows.filter(([,s])=>s).map(([k,s])=>`<dt>${k}</dt><dd>${esc(s)}</dd>`).join('')+'</dl>'
 }
+async function readUpload(file,pattern){
+ if(!file||!pattern.test(file.name)||file.size>500000)throw Error('请检查文件类型和大小，最多 500 KB。')
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()).trim()
+ if(!text||text.includes('\0'))throw Error('请上传非空的 UTF-8 文本。')
+ return text
+}
+function parseInsight(text){
+ const keys=new Map([['实践结论','title'],['经验与反思','reflection'],['技术方案','idea'],['适用边界','limit']])
+ const parts={},lines=text.split(/\r?\n/)
+ let current='',fence=''
+ for(const line of lines){
+  const s=line.trim(),h=line.match(/^ {0,3}##\s+(.+)$/),block=s.match(/^(`{3,}|~{3,})/)
+  if(fence){
+   if(s.startsWith(fence)&&!s.replaceAll(fence[0],''))fence=''
+  }else if(block)fence=block[1]
+  else if(s.startsWith('<!--')&&s.endsWith('-->'))continue
+  else if(h){
+   const key=keys.get(h[1].replace(/[（(](必填|选填)[）)]\s*$/,'').trim())
+   if(!key)return {reflection:text}
+   if(parts[key])throw Error('模板中有重复的标题，请合并后导入。')
+   current=key;parts[key]=[];continue
+  }
+  if(current)parts[current].push(line)
+  else if(s&&!s.startsWith('# '))return {reflection:text}
+ }
+ if(!Object.keys(parts).length)return {reflection:text}
+ if(fence)throw Error('请先闭合 Markdown 代码块。')
+ const fields=Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,v.join('\n').trim()]))
+ if(!('reflection' in fields))return {reflection:text}
+ if(!fields.reflection||fields.title?.includes('\n')||fields.title?.length>160)throw Error('请填写经验与反思，实践结论限一行、160 字以内。')
+ return fields
+}
+const inMap=(m,t)=>modules.some(([name,,points])=>name===m&&points.includes(t))
+function insightFields(t,d){
+ const issues=[...new Set(records.filter(n=>n.module===t.module&&n.topic===t.topic).map(n=>n.issue))]
+ return `<div class="insightFields">
+ <label>确认问题<input id="issue" list="questions" required value="${esc(d.issue||t.issue)}"></label>
+ <datalist id="questions">${options(issues,'')}</datalist>
+ ${issues.length?`<small>同一技术点下有 ${issues.length} 个问题，选择已有问题可对照不同做法。</small>`:''}
+ <div class="flex g8 wrap"><label for="insight">Insight · 经验与反思</label>
+ <button type="button" id="readMd" class="plain right">导入 Markdown / TXT</button></div>
+ <input hidden type="file" id="mdFile" accept=".md,.markdown,.txt"><small id="fileStatus" role="status"></small>
+ <textarea id="insight" rows="6" required placeholder="试过什么？在什么条件下有效，或为什么更差？">${esc(d.reflection)}</textarea>
+ <details ${d.title||d.idea||d.limit?'open':''} id="extras"><summary>实践结论、技术方案与适用边界（选填）</summary>
+ <label>实践结论<input id="conclusion" maxlength="160" value="${esc(d.title)}" placeholder="留空时取反思的第一句"></label>
+ <label>技术方案<textarea rows="3" id="method">${esc(d.idea)}</textarea></label>
+ <label>适用边界<textarea rows="2" id="limit">${esc(d.limit)}</textarea></label></details>
+ <details ${d.proposal?'open':''}><summary>建议新技术点或模块</summary>
+ <small>留空沿用原归类。新建议由审核人确认后再进入地图。</small>
+ <label>模块<input id="newModule" list="existingModules" placeholder="${esc(t.module)}" value="${esc(d.proposal?d.module:'')}"></label>
+ <datalist id="existingModules">${options(modules.map(m=>m[0]),'')}</datalist>
+ <label>技术点<input id="newTopic" placeholder="${esc(t.topic)}" value="${esc(d.proposal?d.topic:'')}"></label></details></div>`
+}
+function collectInsight(t){
+ const value=id=>$(id).value.trim(),module=value('#newModule')||t.module,topic=value('#newTopic')||t.topic
+ return {issue:value('#issue'),reflection:value('#insight'),idea:value('#method'),title:value('#conclusion'),limit:value('#limit'),
+  proposal:!!(module||topic)&&(!inMap(module,topic)||module!==t.module||topic!==t.topic),module,topic}
+}
+function bindImport(){
+ $('#readMd').onclick=()=>$('#mdFile').click()
+ $('#mdFile').onchange=async e=>{
+  const file=e.target.files[0],status=$('#fileStatus')
+  if(!file)return
+  e.target.value=''
+  try{
+   const raw=await readUpload(file,/\.(md|markdown|txt)$/i)
+   const fields=/\.txt$/i.test(file.name)?{reflection:raw}:parseInsight(raw)
+   const inputs={reflection:$('#insight'),idea:$('#method'),limit:$('#limit'),title:$('#conclusion')}
+   if(!status.isConnected)return
+   if(Object.keys(fields).some(k=>inputs[k].value.trim())&&!confirm('替换对应的已填文字？'))return
+   for(const [k,v] of Object.entries(fields))inputs[k].value=v
+   if(Object.keys(fields).length>1)$('#extras').open=true
+   $('#insight').dispatchEvent(new Event('input',{bubbles:true}))
+   status.textContent=file.name+' 已导入，可继续编辑'
+  }catch(err){status.textContent=err instanceof TypeError?'请使用 UTF-8 编码。':err.message}
+ }
+}
+function codeLink(r){
+ return /^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(r.repo)&&/^[a-f\d]{40}$/i.test(r.sha)?
+  '<small>'+external(r.repo+'/commit/'+r.sha,'查看当次代码 · '+r.sha.slice(0,8))+'</small>':''
+}
 function experiments(p){
  const same=p.rounds.every(x=>x.dataset===p.rounds[0].dataset&&x.condition===p.rounds[0].condition)
  return `<div class="experiment">
  <div class="flex g8 wrap"><h2>实验过程</h2><span class="tiny">${p.rounds.length} 轮</span></div>
- ${p.report_id?'<p>评测报告　'+external(p.report_id,p.report_id)+'</p>':''}
+ ${p.report_id?'<p>评测报告　'+esc(p.report_id)+'</p>':''}
  ${same?'<p>'+esc(p.rounds[0].dataset)+'　·　'+esc(p.rounds[0].condition)+'</p>':''}
+ ${p.rounds.some(r=>r.model!==p.rounds[0].model||r.dataset!==p.rounds[0].dataset)?'<p>模型或数据集不同，比较前请核对实验条件。</p>':''}
  <div class="rounds">
  ${p.rounds.map((r,i)=>`<div class="round ${i+1===p.adopt?'pickedRound':''}">
  <span class="idx">${String(i+1).padStart(2,'0')}</span>
- <div class="method"><strong>${esc(r.method||'第 '+(i+1)+' 轮')}</strong>${p.rounds.length>1&&i+1===p.baseline?'<span class="tiny">基线</span>':''}${p.rounds.length>1&&i+1===p.final?'<span class="tiny">最终轮</span>':''}${i+1===p.adopt?'<span class="tiny adopted">正式采用</span>':''}${same?'':'<small>'+esc(r.dataset)+' · '+esc(r.condition)+'</small>'}</div>
- <span class="val">${esc(r.metric)}</span><span class="report">${r.report?external(r.report,safeURL(r.report)?'查看报告':r.report):'手动记录'}</span>
+ <div class="method"><strong>${esc(r.method||'第 '+(i+1)+' 轮')}</strong>${p.rounds.length>1&&i+1===p.baseline?'<span class="tiny">基线</span>':''}${p.rounds.length>1&&i+1===p.final?'<span class="tiny">本次实验</span>':''}${i+1===p.adopt?'<span class="tiny adopted">正式采用</span>':''}${r.model?'<small>'+esc(r.model)+'</small>':''}${codeLink(r)}${same?'':'<small>'+esc(r.dataset)+' · '+esc(r.condition)+'</small>'}</div>
+ <span class="val">${esc(r.metric)}</span><span class="report">${r.report?external(r.report,safeURL(r.report)?'查看完整评测':r.report):'手动记录'}</span>
  </div>`).join('')}
  </div></div>`
 }
@@ -1030,7 +1126,7 @@ function drawHead(){
  ${navLink('#public/map','技术地图','Network',!owner&&['map','module'].includes(page))}
  ${navLink('#library','讨论台','UsersRound',page==='library')}
  ${navLink(viewer?home(viewer):'#members',viewer?'我的 Harness':'成员 Harness','Layers3',owner||page==='members')}
- ${viewer?navLink('#inbox','我的投稿','Inbox',['inbox','post'].includes(page)):navLink('#review','审核管理','ShieldCheck',['review','reviewing'].includes(page))}
+ ${viewer?navLink('#inbox','我的记录','Inbox',['inbox','post'].includes(page)):navLink('#review','审核管理','ShieldCheck',['review','reviewing'].includes(page))}
  </nav>
  <div class="flex headRight">
  ${htmlBtn('id="search" aria-label="搜索"','','Search','action')}
@@ -1069,9 +1165,10 @@ function summaryRow(n){
  <span class="roundNum">${n.rounds.length} 轮实验 ${icon('ChevronRight')}</span></a>`
 }
 function drawPool(){
+ const local=personalPosts(owner)
  const empty=blank('当前还没有已发布的实践。')
  if(page==='notes'){
-  section(author(owner)+' 的经验池',`${shown.length} 条经验 · 包含未采用的尝试`,addButton(),'<div class="booklist">'+(shown.map(summaryRow).join('')||empty)+'</div>')
+  section(author(owner)+' 的经验池',`${local.length+shown.length} 条经验 · 只有团队精选会进入公共地图`,addButton(),(local.length?'<div class="booklist inbox">'+postRows(local)+'</div><br>':'')+'<div class="booklist">'+(shown.map(summaryRow).join('')||(local.length?'':empty))+'</div>')
  }else if(page==='eval'){
   section('逐轮评测',`${author(owner)} · ${shown.length} 条实践 · ${countRounds(shown)} 轮评测`,addButton(),shown.map(n=>`<article class="paper"><div class="flex g8 wrap">
   <a class="plain" href="${moduleUrl(n.m,n.t)}">${esc(n.module)} / ${esc(n.topic)}</a><small>${stamp(n)}</small></div>
@@ -1088,7 +1185,7 @@ function drawPool(){
  }
 }
 function drawNote(n){
- const ref=records.find(r=>r.path===n.ref)
+ const ref=n.ref&&records.find(r=>r!==n&&r.path===n.ref)
  main.innerHTML=`<div class="scroll"><article class="reader casepage">
  <div class="flex wrap g12">${actionLink(home(n.o,'notes'),'个人经验池','ArrowLeft','moduleBack')}
  ${actionLink(moduleUrl(n.m,n.t,''),'公共地图 · '+esc(n.topic),'Network','plain right')}</div>
@@ -1097,7 +1194,7 @@ function drawNote(n){
  ${actionLink(moduleUrl(n.m,n.t),esc(n.module)+' / '+esc(n.topic),'','plain right')}</div>
  <h1>${esc(n.title)}</h1>${practiceFacts(n)}
  ${ref?actionLink(recordLink(ref),'复现或迁移自 '+author(ref.o)+' · '+esc(ref.title),'GitBranch','link'):''}
- ${experiments(n)}${n.code?codeBlock(n):''}<small>${repo&&data.commit&&external(repo+'/blob/'+enc(data.commit)+'/'+n.path.split('/').map(enc).join('/'),'查看合并记录')}</small>
+ ${experiments(n)}${n.code?codeBlock(n):''}<small>${repo&&data.commit&&n.path&&external(repo+'/blob/'+enc(data.commit)+'/'+n.path.split('/').map(enc).join('/'),'查看合并记录')}</small>
  </div></article></div>`
 }
 // 每位成员的模拟任务来自本页，展示用仓库地址不会发起 GitHub 请求。
@@ -1107,17 +1204,23 @@ const tasks=[
  ['demo-b','DEMO-D2',2,1,'v2.3','中断后怎样恢复任务进度？','会话恢复集 D','模型 M1',11,16,18,20,'ce7f2ea12218f1ae294dce23c0256e986feaa580',2,'保留最近一次检查点后，更多中断任务恢复成功，但输入也变长了。可以继续验证只保留关键状态是否足够。']
 ].map(([o,id,m,t,version,issue,dataset,model,a,b,x,y,sha,adopt,example])=>({
  o,id,m,t,version,issue,dataset,model,a,b,x,y,adopt,example,module:modules[m][0],topic:point(m,t),
- code:{url:'https://github.com/'+o+'/harness-demo',sha},report_id:id,baseline:1,final:2,
- rounds:[a,b].map((n,i)=>({dataset,condition:model,metric:n+'/20 通过 · '+(i?y:x)+'k Token',report:id.slice(0,-1)+(i+1)})),
+ code:{url:'https://github.com/'+o+'/harness-demo',sha,baseline:({ 'DEMO-B2':'b1', 'DEMO-C2':'c1', 'DEMO-D2':'d1' })[id].repeat(20)},report_id:id,baseline:1,final:2,
+ rounds:[a,b].map((n,i)=>({dataset,model,condition:'温度 0 · 同一组 20 题',metric:n+'/20 通过 · '+(i?y:x)+'k Token',report:id.slice(0,-1)+(i+1)})),
  result:`通过率从 ${a*5}% ${a>b?'降':'升'}至 ${b*5}%，平均输入从 ${x}k 变为 ${y}k Token。`
 }))
 const lookup=id=>tasks.find(t=>t.id===id)
 const baseNotes=records.slice()
+const baseMap=JSON.stringify(modules)
 function updateRecords(){
- const additions=tasks.filter(t=>state.items[t.id]?.status==='已发布').map(t=>{
-  const post=state.items[t.id]
-  return {...t,title:post.text.split(/[。！？\n]/)[0].slice(0,50)||t.issue,reflection:post.text,idea:post.method,published:post.time}
- }).sort((a,b)=>b.published-a.published)
+ modules.splice(0,modules.length,...JSON.parse(baseMap))
+ const additions=tasks.filter(t=>state.items[t.id]?.status==='已发布').sort((a,b)=>state.items[a.id].time-state.items[b.id].time).map(t=>{
+  const post=state.items[t.id],module=post.module||t.module,topic=post.topic||t.topic
+  let m=modules.findIndex(x=>x[0]===module)
+  if(m<0)m=modules.push([module,'团队新增模块',[],[]])-1
+  if(!modules[m][2].includes(topic)){modules[m][2].push(topic);modules[m][3].push('团队新增技术点')}
+  return {...t,module,topic,m,t:modules[m][2].indexOf(topic),issue:post.issue||t.issue,title:post.title||post.text.split(/[。！？\n]/)[0].slice(0,50)||t.issue,reflection:post.text,idea:post.method,limit:post.limit,reason:post.reason}
+ }).reverse()
+ canonical=modules.length===descriptions.length
  records.splice(0,records.length,...additions,...baseNotes)
 }
 updateRecords()
@@ -1140,8 +1243,10 @@ function action(key,label,id='',style='primary',ic=''){
  return htmlBtn('data-flow="'+key+'" data-task="'+id+'"',label,ic,style)
 }
 function codeBlock(t){
- return `<div class="codeblock"><b>${icon('GitBranch')} 代码记录</b><small>仅作演示</small>
- <dl><dt>仓库地址</dt><dd>${esc(t.code.url)}</dd><dt>提交 SHA</dt><dd>${esc(t.code.sha)}</dd></dl></div>`
+ return `<div class="codeblock"><b>${icon('GitBranch')} 复现信息</b><small>模拟报告与代码</small>
+ ${t.rounds.map((r,i)=>`<details><summary>${i?'本次实验':'对照基线'} · ${esc(r.report)}　查看完整评测</summary>
+ <dl><dt>模型</dt><dd>${esc(r.model)}</dd><dt>数据集</dt><dd>${esc(r.dataset)}</dd><dt>配置</dt><dd>${esc(r.condition)}</dd><dt>结果</dt><dd>${esc(r.metric)}</dd>
+ <dt>仓库地址</dt><dd>${esc(t.code.url)}</dd><dt>提交 SHA</dt><dd>${esc(i?t.code.sha:t.code.baseline)}</dd></dl></details>`).join('')}</div>`
 }
 const percent=(n,end)=>((end-n>0?'+':'')+Math.round((end-n)*100/n)+'%')
 function report(t){
@@ -1152,13 +1257,13 @@ function report(t){
  <tbody><tr><th>通过题数</th><td>${t.a}/20</td><td>${t.b}/20</td><td>${t.b>t.a?'+':''}${t.b-t.a} 题</td></tr>
  <tr><th>通过率</th><td>${t.a*5}%</td><td>${t.b*5}%</td><td class="${t.b>t.a?'up':'down'}">${t.b>t.a?'+':''}${(t.b-t.a)*5} 个百分点</td></tr>
  <tr><th>平均输入</th><td>${t.x}k</td><td>${t.y}k</td><td class="${t.x>t.y?'up':'down'}">${percent(t.x,t.y)}</td></tr></tbody></table>
- <div class="flex between wrap g8"><small>平均输入单位为 Token</small><span class="${t.adopt?'up':'muted'}">${t.adopt?'已采用第 2 轮':'本次未采用'}</span></div>
+ <div class="flex between wrap g8"><small>已完成 · ${t.b<t.a?'通过率下降，仍可推荐':'通过率提升'}</small><span class="${t.adopt?'up':'muted'}">${t.adopt?'已采用第 2 轮':'本次未采用'}</span></div>
  ${codeBlock(t)}</section>`
 }
 function shell(title,content,step=0,aside=''){
- const steps=['关联评测','填写经验','预览提交']
+ const steps=['发现问题','关联评测','记录经验','个人留存']
  main.innerHTML=`<div class="scroll"><div class="work ${step===1?'narrow':''}">
- <div class="workTop"><h1>${title}</h1>${step?'<div class="flowSteps">'+steps.map((s,i)=>`<span class="${i+1===step?'now':i<step?'past':''}"><b>${i+1<step?icon('Check'):i+1}</b>${s}</span>`).join('<i></i>')+'</div>':aside}</div>
+ <div class="workTop"><h1>${title}</h1>${step?'<div class="flowSteps">'+steps.map((s,i)=>`<span class="${i===step?'now':i<step?'past':''}"><b>${i<step?icon('Check'):i+1}</b>${s}</span>`).join('<i></i>')+'</div>':aside}</div>
  ${content}
  <div class="footSim">${icon('FlaskConical')} 公开演示　${stored?'仅保存在当前浏览器，请勿填写内部信息':'存储不可用，刷新会丢失进度'}
  ${action('reset','重新演练','','plain right','RefreshCw')}</div></div></div>`
@@ -1166,11 +1271,11 @@ function shell(title,content,step=0,aside=''){
 function picker(){
  const rows=tasks.filter(t=>t.o===viewer)
  shell('模拟投稿',`<div class="sheet picker">
- <form id="findReport"><label for="rid">评测任务 ID</label>
- <p>输入模拟任务 ID，或选择下方的示例。真实经验请到 ${teamLink('discussions','团队讨论台','plain')} 分享。</p>
+ <form id="findReport"><h2>发现问题</h2><p>先查查 ${actionLink('#public/tree','团队精选','Network','plain')} 中谁试过类似方法，或在 ${actionLink('#library','讨论台','','plain')} 交流未验证的想法。</p><label for="rid">评测任务 ID</label>
+ <p>输入模拟 ID 或选择下方示例。真实实验请使用 ${teamLink('blob/codex/team-view/index.html','私有版网页','plain')}。</p>
  <div class="findRow"><input id="rid" placeholder="例如 ${rows[0].id}" autocomplete="off" maxlength="64" required><button class="primary">获取报告 ${icon('ArrowRight')}</button></div>
  <div id="missing" role="alert"></div></form>
- <div class="recent"><h2>我的模拟评测</h2>
+ <div class="recent"><h2>我的模拟评测 · 仅已完成任务</h2>
  ${rows.map(t=>`<button data-flow="start" data-task="${t.id}" class="taskrow">
  ${moduleGlyph(t.m)}<span class="grow"><strong>${t.topic}</strong> <span class="taskId">${t.id}</span><span class="taskDesc">${t.issue}</span></span>
  <span class="taskNumbers">${state.drafts[t.id]?'继续填写':state.items[t.id]?.status||'通过 '+t.b+'/20'}<small>Harness ${t.version}</small></span>${icon('ChevronRight')}</button>`).join('')}</div>
@@ -1178,7 +1283,7 @@ function picker(){
  $('#findReport').onsubmit=e=>{
   e.preventDefault()
   const id=$('#rid').value.trim().toUpperCase()
-  if(lookup(id)?.o!==viewer){$('#missing').textContent='没有找到属于你的已完成任务，请核对 ID 或直接选择下方的任务。';return}
+  if(lookup(id)?.o!==viewer){$('#missing').textContent='没有找到属于你的已完成任务。运行失败、实现错误或没有结果的任务可先到讨论台交流。';return}
   start(id)
  }
 }
@@ -1189,71 +1294,91 @@ function start(id){
 }
 const draftFor=t=>state.drafts[t.id]||state.items[t.id]||{text:'',method:''}
 const comment=p=>p?.status==='待修改'?`<div class="feedback"><b>审核人的修改意见</b><p>${esc(p.feedback)}</p></div>`:''
+const pending=p=>['待归类','待审核'].includes(p?.status)
+const personalPosts=o=>viewer===o?tasks.filter(t=>t.o===o&&state.items[t.id]&&state.items[t.id].status!=='已发布'):[]
+function postRows(rows){
+ return rows.map(t=>{
+  const p=state.items[t.id]
+  return `<a class="taskrow" href="#${viewer?'post':'reviewing'}/${t.id}">${initial(t.o)}<span class="grow"><strong>${t.o}　${esc(p.topic||t.topic)}</strong>　${t.id}<small>${stampTime(p.time)}</small>
+ <span class="taskDesc">${esc(p.title||p.text.slice(0,86))}</span></span><b class="${p.status==='已发布'?'up':p.status==='待修改'?'down':'blue'}">${p.status==='已发布'?'团队精选':esc(p.status)}</b>${icon('ChevronRight')}</a>`
+ }).join('')
+}
 function write(t){
  const d=draftFor(t),p=state.items[t.id]
- shell(p?'修改投稿':'填写实践经验',`<div class="sheet pair">${report(t)}
+ shell(p?'修改经验':'记录一次实验',`<div class="sheet pair">${report(t)}
  <form class="writing" id="compose">${comment(p)}
- <div class="flex between g8"><label for="insight">Insight <small>必填</small></label>${action('sample','填入示例',t.id,'plain','SquarePen')}</div>
- <p>这次实验有什么发现？哪些经验值得其他人借鉴？</p>
- <textarea id="insight" placeholder="写下你的观察和反思，无需重复填写评测数字。" required>${esc(d.text)}</textarea>
- <details ${d.method?'open':''}><summary>技术方案（选填）</summary><textarea id="method" aria-label="技术方案" placeholder="可以简述本次改动">${esc(d.method)}</textarea></details>
- <div class="flex g8 wrap composeFoot"><small id="saved" role="status">${state.drafts[t.id]?'已恢复本地草稿':''}</small>
- ${action('backToTasks',p?'返回投稿':'更换任务',t.id,'plain right')}
- <button class="primary">预览投稿 ${icon('ArrowRight')}</button></div></form></div>`,2)
+ <div class="flex between g8"><small>模拟填写，请勿导入内部资料</small>${action('sample','填入示例',t.id,'plain','SquarePen')}</div>
+ ${insightFields(t,{...d,reflection:d.text,idea:d.method})}
+ <div class="flex g8 wrap composeFoot"><small id="saved" role="status">${state.drafts[t.id]?'已恢复草稿':''}</small>
+ ${action('backToTasks',p?'返回记录':'更换任务',t.id,'plain right')}
+ <button class="primary">预览经验 ${icon('ArrowRight')}</button></div></form></div>`,2)
+ bindImport()
  $('#compose').oninput=()=>{
-  state.drafts[t.id]={text:$('#insight').value,method:$('#method').value}
+  const {reflection,idea,...rest}=collectInsight(t)
+  state.drafts[t.id]={...rest,text:reflection,method:idea}
   persist()
-  $('#saved').textContent=stored?'已保存草稿':'仅本次有效'
+  $('#saved').textContent=stored?'草稿已保存':'仅本次有效'
  }
  $('#compose').onsubmit=e=>{
   e.preventDefault()
-  if(!$('#insight').value.trim()){$('#saved').textContent='请写下你的发现';$('#insight').focus();return}
-  $('#compose').oninput();go('#preview/'+t.id)
+  $('#compose').oninput()
+  const d=draftFor(t)
+  if(!d.text||!d.issue){$('#saved').textContent='请确认问题并写下发现';return}
+  go('#preview/'+t.id)
  }
 }
 function reading(t,p){
- return `<div class="readtext"><h3>实践经验</h3><p>${esc(p.text)}</p>${p.method?'<h3>技术方案</h3><p>'+esc(p.method)+'</p>':''}</div>`
+ return `<div class="readtext"><small>${esc(p.module||t.module)} / ${esc(p.topic||t.topic)}${p.proposal?' · 建议归类':''}</small>
+ <h3>${esc(p.issue||t.issue)}</h3>${p.title?'<p>'+esc(p.title)+'</p>':''}
+ <h3>经验与反思</h3><p>${esc(p.text)}</p>${p.method?'<h3>技术方案</h3><p>'+esc(p.method)+'</p>':''}
+ ${p.limit?'<h3>适用边界</h3><p>'+esc(p.limit)+'</p>':''}
+ ${p.reason?'<h3>收录理由</h3><p>'+esc(p.reason)+'</p>':''}</div>`
 }
 function preview(t){
  const d=draftFor(t)
  if(!d.text.trim())return write(t)
- shell('预览投稿',`<div class="sheet pair">${report(t)}<section class="writing">${reading(t,d)}
- <div class="notice">${icon('ShieldCheck')} 审核通过后，经验才会出现在个人经验池和公共技术地图。</div>
- <div class="flex g12 wrap composeFoot">${action('edit','返回修改',t.id,'outline right')}${action('send','提交审核',t.id,'primary','Upload')}</div>
+ shell('预览经验',`<div class="sheet pair">${report(t)}<section class="writing">${reading(t,d)}
+ <div class="notice">先保存到个人经验池。你可以稍后推荐，审核收录后才会进入团队地图。</div>
+ <div class="flex g12 wrap composeFoot">${action('edit','返回修改',t.id,'outline right')}${action('keep','保存到个人经验池',t.id,'primary','Check')}</div>
  </section></div>`,3)
 }
 const stampTime=time=>new Date(time).toLocaleString('zh-CN',{hour12:false})
 function queue(){
- const rows=tasks.filter(t=>(!viewer||t.o===viewer)&&state.items[t.id]).sort((a,b)=>Number(state.items[b.id].status==='待审核')-Number(state.items[a.id].status==='待审核')||state.items[b.id].time-state.items[a.id].time)
- const list=rows.map(t=>{
+ const rows=tasks.filter(t=>{
   const p=state.items[t.id]
-  return `<a class="taskrow" href="#${viewer?'post':'reviewing'}/${t.id}">${initial(t.o)}<span class="grow"><strong>${t.o}　${t.topic}</strong>　${t.id}<small>${stampTime(p.time)}</small>
- <span class="taskDesc">${esc(p.text.slice(0,86))}</span></span><b class="${p.status==='已发布'?'up':p.status==='待修改'?'down':'blue'}">${p.status}</b>${icon('ChevronRight')}</a>`
+  return p&&(viewer?t.o===viewer:p.status!=='仅个人')
+ }).sort((a,b)=>state.items[b.id].time-state.items[a.id].time)
+ const groups=viewer?['仅个人','待修改','待归类','待审核','已发布']:['待归类','待审核','待修改','已发布']
+ const list=groups.map(label=>{
+  const group=rows.filter(t=>state.items[t.id].status===label)
+  return group.length?`<h3>${label==='已发布'?'团队精选':label} · ${group.length}</h3>${postRows(group)}`:''
  }).join('')
- shell(viewer?'我的投稿':'审核管理',`<div class="sheet inbox">${list||blank(viewer?'还没有投稿，点击「模拟投稿」开始。':'没有投稿。切换到成员身份，提交后再来审核。')}</div>`,0,viewer?addButton():action('identity','切换身份','','outline','UsersRound'))
+ shell(viewer?'我的记录':'审核管理',`<div class="sheet inbox">${list||blank(viewer?'还没有记录，点击「模拟投稿」开始。':'暂无推荐。切换到成员身份，推荐后再来审核。')}</div>`,0,viewer?addButton():action('identity','切换身份','','outline','UsersRound'))
 }
 function outcome(t,p){
- const released=p.status==='已发布',sent=p.status==='待审核'
- const heading=released?'经验已发布':sent?'已提交，等待审核':'请修改后重新提交'
- const detail=released?'完整经验已存入 '+t.o+' 的经验池，摘要已同步至公共地图。'+(t.adopt?'个人地图已点亮「'+t.topic+'」。':'方案未采用，个人地图不新增点亮。'):sent?'投稿已存入本机的模拟审核列表。切换到审核人视角，继续本次演练。':'审核人已退回原投稿。修改后保留原任务 ID 和评测数据。'
- const buttons=released?action('pool','查看个人经验池',t.id,'primary','Layers3')+action('map','查看公共地图',t.id,'outline','Network')+action('detail','经验详情',t.id,'outline','NotebookText')+action('personal','个人地图',t.id,'plain'):sent?action('asReviewer','切换为审核人并审核',t.id,'primary','ShieldCheck'):action('asWriter','修改并重新提交',t.id,'primary','SquarePen')
- return `<section class="sheet outcome"><div class="statusIcon ${released?'done':''}">${icon(released?'CheckCheck':sent?'Inbox':'SquarePen')}</div><div class="grow"><h2>${heading}</h2><p>${detail}</p>${comment(p)}<div class="flex wrap g8">${buttons}</div></div></section>`
+ const released=p.status==='已发布',sent=pending(p),local=p.status==='仅个人'
+ const heading=released?'已收录到团队精选':sent?p.status:local?'已保存到个人经验池':'请修改后重新推荐'
+ const detail=released?'团队地图已更新。'+(t.adopt?'个人地图按实际采用点亮。':'方案未采用，个人地图不新增点亮。'):sent?'已加入本机模拟审核列表。':local?'尚未推荐，团队地图和审核列表中均不可见。':'审核人已退回本次推荐。'
+ const buttons=released?action('pool','个人经验池',t.id,'primary','Layers3')+action('map','团队地图',t.id,'outline','Network')+action('detail','经验详情',t.id,'outline','NotebookText')+action('personal','个人地图',t.id,'plain'):sent?action('asReviewer','切换为审核人并审核',t.id,'primary','ShieldCheck'):local?action('send','推荐到团队',t.id,'primary','Upload')+actionLink(home(t.o,'notes'),'个人经验池','Layers3')+action('edit','继续修改',t.id,'plain'):action('asWriter','修改记录',t.id,'primary','SquarePen')
+ return `<section class="sheet outcome"><div class="statusIcon ${released||local?'done':''}">${icon(released||local?'CheckCheck':sent?'Inbox':'SquarePen')}</div><div class="grow"><h2>${heading}</h2><p>${detail}</p>${comment(p)}<div class="flex wrap g8">${buttons}</div></div></section>`
 }
 function inspectPost(t,p){
- const canDecide=!viewer&&p.status==='待审核'
- const actions=canDecide?`<label for="opinion">审核意见 <small>退回时必填</small></label><textarea id="opinion" placeholder="需要成员补充哪些信息？"></textarea><span id="reviewError" role="alert"></span>
- <div class="flex wrap g8 composeFoot">${action('return','退回修改',t.id,'outline right')}${action('publish','通过并发布',t.id,'primary','Check')}</div>`:''
+ const canDecide=!viewer&&pending(p)
+ const assign=p.proposal?`<label>归类决定<select id="classify"><option value="">请选择归类</option><option value="accept">采纳建议 · ${esc(p.module)} / ${esc(p.topic)}</option>
+ ${modules.map(([m,,points],i)=>points.map((v,j)=>`<option value="${i}-${j}">${esc(m)} / ${esc(v)}</option>`).join('')).join('')}</select></label>`:''
+ const actions=canDecide?`${assign}<label for="opinion">收录理由或退回意见</label><textarea id="opinion" placeholder="核对两轮证据，这次经验能帮谁做什么决定？负结果也可收录。"></textarea><span id="reviewError" role="alert"></span>
+ <div class="flex wrap g8 composeFoot">${action('return','退回修改',t.id,'outline right')}${action('publish','收录到团队精选',t.id,'primary','Check')}</div>`:''
  const history=p.events.map(e=>`<li><small>${stampTime(e.time)}</small>　${esc(e.label)}${e.msg?'<p>'+esc(e.msg)+'</p>':''}</li>`).join('')
- shell(canDecide?'审核经验':'投稿详情',`${canDecide?'':outcome(t,p)}
- <div class="sheet pair">${report(t)}<section class="writing"><div class="flex g8">${initial(t.o)}<b>${t.o}</b><small>${t.id}</small><b class="right blue">${p.status}</b></div>
+ shell(canDecide?'审核经验':'经验记录',`${canDecide?'':outcome(t,p)}
+ <div class="sheet pair">${report(t)}<section class="writing"><div class="flex g8">${initial(t.o)}<b>${t.o}</b><small>${t.id}</small><b class="right blue">${esc(p.status)}</b></div>
  ${reading(t,p)}${actions}</section></div>
- <details class="historyLog" open><summary>投稿记录</summary><ul>${history}</ul></details>`,0,actionLink(viewer?'#inbox':'#review',viewer?'我的投稿':'审核列表','ArrowLeft','plain'))
+ <details class="historyLog" open><summary>流转记录</summary><ul>${history}</ul></details>`,0,actionLink(viewer?'#inbox':'#review',viewer?'我的记录':'审核列表','ArrowLeft','plain'))
 }
 function drawWorkflow(id){
  const t=lookup(id),p=t&&state.items[id]
  if(viewer&&page==='upload')return picker()
- if(!t||viewer&&t.o!==viewer)return queue()
- if(viewer&&(!p||p.status==='待修改')){
+ if(!t||viewer&&t.o!==viewer||!viewer&&p?.status==='仅个人')return queue()
+ if(viewer&&(!p||['待修改','仅个人'].includes(p.status))){
   if(page==='write')return write(t)
   if(page==='preview')return preview(t)
  }
@@ -1261,20 +1386,36 @@ function drawWorkflow(id){
  queue()
 }
 function changePost(t,k){
- const p=state.items[t.id], time=Date.now()
+ const p=state.items[t.id],time=Date.now()
  let next,label,msg=''
- if(k==='send'){
-  const draft=state.drafts[t.id]
-  if(t.o!==viewer||!draft?.text.trim()||p&&p.status!=='待修改')return
-  next={text:draft.text.trim(),method:draft.method.trim(),status:'待审核'}
+ if(k==='keep'){
+  const d=state.drafts[t.id]
+  if(t.o!==viewer||!d?.text.trim()||p&&!['待修改','仅个人'].includes(p.status))return
+  next={...d,status:'仅个人'}
   delete state.drafts[t.id]
-  label=t.o+(p?' 重新提交':' 提交审核')
+  label=t.o+' 保存到个人经验池'
+ }else if(k==='send'){
+  if(t.o!==viewer||p?.status!=='仅个人')return
+  next={...p,status:p.proposal?'待归类':'待审核'}
+  label=t.o+' 推荐到团队'+(p.proposal?' · '+p.module+' / '+p.topic:'')
  }else{
-  if(viewer||p?.status!=='待审核'||!$('#opinion'))return
+  if(viewer||!pending(p)||!$('#opinion'))return
   msg=$('#opinion').value.trim()
-  if(k==='return'&&!msg){$('#reviewError').textContent='请说明需要修改的内容。';$('#opinion').focus();return}
+  if(!msg){$('#reviewError').textContent='请填写收录理由或退回意见。';$('#opinion').focus();return}
   next={...p,status:k==='return'?'待修改':'已发布',feedback:msg}
-  label='审核人'+(k==='return'?' 退回修改':' 审核通过并发布')
+  if(k==='publish'){
+   next.reason=msg
+   if(p.proposal){
+    const choice=$('#classify').value
+    if(!choice){$('#reviewError').textContent='请先确认归类。';return}
+    if(choice!=='accept'){
+     const [m,i]=choice.split('-').map(Number)
+     next.module=modules[m][0];next.topic=point(m,i)
+    }
+    next.proposal=false
+   }
+  }
+  label='审核人'+(k==='return'?' 退回修改':' 收录至 '+(next.module||t.module)+' / '+(next.topic||t.topic))
  }
  state.items[t.id]={...next,time,events:[...p?.events||[],{label,time,msg}]}
  persist();updateRecords();go((viewer?'#post/':'#reviewing/')+t.id)
@@ -1296,11 +1437,11 @@ document.addEventListener('click',e=>{
  }
  else if(k==='backToTasks')go(state.items[id]?'#post/'+id:'#upload')
  else if(k==='edit')go('#write/'+id)
- else if(['send','return','publish'].includes(k))changePost(t,k)
+ else if(['keep','send','return','publish'].includes(k))changePost(t,k)
  else if(k==='asReviewer')switchUser('reviewer','#reviewing/'+id)
  else if(k==='asWriter')switchUser(t.o,'#write/'+id)
  else if(state.items[id]?.status==='已发布'){
-  const coords=coordinates(t.m,t.t)
+  const n=records.find(r=>r.id===id),coords=coordinates(n.m,n.t)
   const target={pool:home(t.o,'notes'),map:'#public/map'+coords,detail:recordLink(t),personal:home(t.o)+coords}
   if(target[k])switchUser(t.o,target[k])
  }
