@@ -1441,10 +1441,16 @@ function report(t){
  <div class="flex between wrap g8"><small>已完成 · ${t.b<t.a?'通过率下降，仍可推荐':'通过率提升'}</small><span class="${t.adopt?'up':'muted'}">${t.adopt?'已采用第 2 轮':'本次未采用'}</span></div>
  ${codeBlock(t)}</section>`
 }
+function submissionSteps(step){
+ const labels=['关联评测','记录经验','预览保存']
+ return '<div class="flowSteps" role="group" aria-label="投稿进度">'+labels.map((label,i)=>{
+  const number=i+1
+  return `<span class="${number===step?'now':number<step?'past':''}"${number===step?' aria-current="step"':''}><b>${number<step?icon('Check'):number}</b>${label}</span>`
+ }).join('<i></i>')+'</div>'
+}
 function shell(title,content,step=0,aside=''){
- const steps=['发现问题','关联评测','记录经验','个人留存']
  main.innerHTML=`<div class="scroll"><div class="work ${step===1?'narrow':''}">
- <div class="workTop"><h1>${title}</h1>${step?'<div class="flowSteps">'+steps.map((s,i)=>`<span class="${i===step?'now':i<step?'past':''}"><b>${i<step?icon('Check'):i+1}</b>${s}</span>`).join('<i></i>')+'</div>':aside}</div>
+ <div class="workTop"><h1>${title}</h1>${step?submissionSteps(step):aside}</div>
  ${content}
  <div class="footSim">${icon('FlaskConical')} 公开演示　${stored?'仅保存在当前浏览器，请勿填写内部信息':'存储不可用，刷新会丢失进度'}
  ${action('reset','重新演练','','plain right','RefreshCw')}</div></div></div>`
@@ -1452,7 +1458,7 @@ function shell(title,content,step=0,aside=''){
 function picker(){
  const rows=tasks.filter(t=>t.o===viewer)
  shell('模拟投稿',`<div class="sheet picker">
- <form id="findReport"><h2>发现问题</h2><p>先查查 ${actionLink('#public/tree','团队精选','Network','plain')} 中谁试过类似方法，或在 ${actionLink('#library','讨论台','','plain')} 交流未验证的想法。</p><label for="rid">评测任务 ID</label>
+ <form id="findReport"><label for="rid">评测任务 ID</label>
  <p>输入模拟 ID 或选择下方示例。真实实验请使用 ${teamLink('blob/codex/team-view/index.html','私有版网页','plain')}。</p>
  <div class="findRow"><input id="rid" placeholder="例如 ${rows[0].id}" autocomplete="off" maxlength="64" required><button class="primary">获取报告 ${icon('ArrowRight')}</button></div>
  <div id="missing" role="alert"></div></form>
@@ -1486,7 +1492,7 @@ function postRows(rows){
 }
 function write(t){
  const d=draftFor(t),p=state.items[t.id]
- shell(p?'修改经验':'记录一次实验',`<div class="sheet pair">${report(t)}
+ shell(p?'修改经验':'记录经验',`<div class="sheet pair">${report(t)}
  <form class="writing" id="compose">${comment(p)}
  <div class="flex between g8"><small>模拟填写，请勿导入内部资料</small>${action('sample','填入示例',t.id,'plain','SquarePen')}</div>
  ${insightFields(t,{...d,reflection:d.text,idea:d.method})}
@@ -1520,7 +1526,7 @@ function preview(t){
  const d=draftFor(t)
  if(!d.text.trim())return write(t)
  try{implementation(t,d.implementation_url)}catch{return write(t)}
- shell('预览经验',`<div class="sheet pair">${report(t)}<section class="writing">${reading(t,d)}
+ shell('预览保存',`<div class="sheet pair">${report(t)}<section class="writing">${reading(t,d)}
  <div class="notice">先保存到个人经验池。你可以稍后推荐，审核收录后才会进入团队地图。</div>
  <div class="flex g12 wrap composeFoot">${action('edit','返回修改',t.id,'outline right')}${action('keep','保存到个人经验池',t.id,'primary','Check')}</div>
  </section></div>`,3)
