@@ -587,6 +587,34 @@ dialog.wideForm{width:min(740px,95vw)}
 .implLink .ext{display:inline-flex;align-items:center;gap:5px;color:var(--blue);background:var(--pale);border-radius:7px;padding:6px 10px;font-size:13px;font-weight:600}
 .implLink .ext:hover{background:#e4eaff}
 .implLink small{max-width:100%;color:var(--muted)}
+.implHeading{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
+#implHelp{display:inline-flex;align-items:center;gap:4px;padding:5px 0;font-size:13px;color:var(--blue)}
+#implHelp .ic{width:16px;height:16px}
+#implHelp:hover{text-decoration:underline}
+dialog.implDialog{width:min(648px,94vw);overscroll-behavior:contain}
+.implDialog .helpTitle{position:sticky;top:0;background:white;z-index:1}
+.implGuide{line-height:1.7;overflow-wrap:anywhere}
+.implGuide h3{font-size:15px;margin:15px 0 4px}
+.implGuide p+p{margin-top:5px}
+.implGuide code{font:12px/1.65 ui-monospace,monospace;white-space:normal}
+.implGuide kbd{padding:1px 4px;border:1px solid #c9d4ea;border-radius:4px;background:#f6f8fe}
+.guideRun{background:#f4f6ff;color:#405394;padding:11px 14px;border-radius:10px;font-size:13px}
+.guideRun b,.guideRun small{margin-right:8px}
+.guideRun .ext{margin:5px 12px 0 0}
+.guideExample{margin:12px 0 8px;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.exampleHead,.guideEnd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exampleHead{padding:8px 12px;background:#f7f9fd;font-size:13px}
+.exampleHead small,.exampleHead button{margin-left:auto}
+.exampleHead code{color:#3246bc;font-size:13px}
+.exampleLines{padding:6px 0;border-block:1px solid var(--rule)}
+.exampleLines div{display:grid;grid-template-columns:38px minmax(0,1fr);padding:2px 8px 2px 0}
+.exampleLines span{color:#667591;text-align:right;padding-right:12px;font:12px/1.65 ui-monospace,monospace;user-select:none}
+.exampleLines .selectedLine{background:#fff5cd;box-shadow:inset 3px 0 #e6ab37}
+.exampleLines code{white-space:pre-wrap}
+.guideEnd{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+.guideEnd small{flex:1 1 220px}
+.guideEnd button{margin-left:auto}
+@media(max-width:480px){.implGuide{font-size:13px}.implDialog .helpTitle h2{font-size:16px}.exampleLines div{grid-template-columns:30px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1163,15 +1191,48 @@ function implementationLink(t,raw=t.implementation_url){
 function implementationField(t,d){
  const run=t.rounds?.[t.final-1]
  const context=run&&hasCommit(run)?[run.repo.slice(19),run.branch,run.version||t.version,run.sha.slice(0,8)].filter(Boolean).join(' · '):''
- return `<div class="implField"><label for="implementation">实现代码链接</label>
+ return `<div class="implField"><div class="implHeading"><label for="implementation">实现代码链接</label>
+ <button type="button" id="implHelp" aria-haspopup="dialog">${icon('CircleHelp')}去哪里找？</button></div>
  ${context?`<small>评测版本　${esc(context)}</small>`:''}
  <input id="implementation" autocomplete="off" spellcheck="false" value="${esc(d.implementation_url||'')}" placeholder="GitHub 链接、提交 SHA 或 src/memory.py#L42-L68">
  <small>${context?'留空时展示评测提交的改动。填写文件路径可直达具体代码行。':'可粘贴 GitHub 文件永久链接或历史提交链接。'}</small>
- <div id="implPreview" aria-live="polite"></div>
- <details><summary>怎么链接到以前的代码？</summary><small>在 GitHub 打开历史提交，复制提交链接即可查看改动。要指向具体实现，打开该版本的文件，按 Y 固定版本，选中起止行后复制网址。请确保团队有仓库读取权限。</small></details></div>`
+ <div id="implPreview" aria-live="polite"></div></div>`
+}
+function showImplementationHelp(t,field){
+ const run=t.rounds?.[t.final-1]
+ const ready=run&&hasCommit(run)
+ const sample=demoCode[t.id]
+ const [file,range]=sample.path.split('#'),[first,last]=range.slice(1).split('-L').map(Number)
+ const lines=sample.code.split('\n').map((line,i)=>
+  `<div class="${i+1>=first&&i+1<=last?'selectedLine':''}"><span>${i+1}</span><code>${esc(line)}</code></div>`).join('')
+ const links='<small>模拟仓库，仅用于演练。</small>'
+ show('去哪里找实现代码链接？',`<div class="help implGuide">
+ ${ready?`<div class="guideRun"><b>${icon('GitBranch')} ${esc(run.repo.slice(19))}</b>
+ <small>${esc([run.branch,run.version||t.version].filter(Boolean).join(' · '))}</small>
+ <div>评测提交 <code>${esc(run.sha)}</code></div>${links}</div>`:''}
+ <h3>查看一次提交的全部改动</h3>
+ <p>打开 GitHub 仓库，在 <b>Code</b> 页切换到当时的分支，点文件列表上方的 <b>Commits</b>。按日期、作者和提交说明找到那次改动，点开后复制地址栏里的完整链接。</p>
+ <p>链接中 <code>/commit/</code> 后面的 40 位字符就是完整 SHA。${ready?'如果要分享上方的评测提交，留空即可。':'将整个链接粘贴到「实现代码链接」。'}</p>
+ <h3>直接定位到实现代码的几行</h3>
+ <p>在提交页点 <b>Browse files</b>，打开实现文件。按 <kbd>Y</kbd> 固定版本，点击起始行号，按住 <kbd>Shift</kbd> 再点结束行号。点行号旁的 <b>…</b>，选择 <b>Copy permalink</b>，粘贴即可。</p>
+ <div class="guideExample">
+ <div class="exampleHead">${icon('FileText')} <b>${esc(file)}</b><small>示例 · 第 ${first}–${last} 行</small></div>
+ <div class="exampleLines">${lines}</div>
+ <div class="exampleHead"><code>${esc(sample.path)}</code>${field.value.trim()?'':'<button id="useCodeExample" type="button" class="plain">试填示例</button>'}</div></div>
+ <p>关联评测后，可用上面的写法指定文件和行号。若实现来自更早的提交，请粘贴那次的永久链接。</p>
+ <div class="guideEnd"><small>分享前点「查看实现代码」核对位置，确保成员有仓库读取权限。</small>
+ <button type="button" data-close class="outline">返回填写</button></div></div>`,'implDialog')
+ const use=$('#useCodeExample')
+ if(use)use.onclick=()=>{
+  modal.close()
+  field.value=sample.path
+  field.dispatchEvent(new Event('input',{bubbles:true}))
+  field.focus()
+ }
 }
 function bindImplementation(t){
  const field=$('#implementation'),preview=$('#implPreview')
+ $('#implHelp').onclick=()=>showImplementationHelp(t,field)
  field.oninput=()=>{
   const value=field.value.trim()
   try{
