@@ -91,9 +91,9 @@ dialog::backdrop{background:#16264f49;backdrop-filter:blur(3px)}.helpTitle,.sear
 .reader h1{font-size:21px}.pad{padding:16px 18px 28px}
 }
 @media(max-width:365px){.brand{display:none}}
-.world{width:1140px;height:560px}
+.world{width:1140px;height:644px}
 @media(max-width:740px){
- .world{width:360px;height:466px}.wire text,.node .arr,.node .stateicon{display:none}
+ .world{width:360px;height:560px}.wire text,.node .arr,.node .stateicon{display:none}
  .node,.node.personal{flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:0;text-align:center;border-radius:13px}
  .node b,.node.hub b{font-size:14.5px}.node .caption,.node.personal .caption{margin-top:2px;font-size:11px;gap:3px;justify-content:center}
  .node .glyph,.node.personal .glyph,.node.hub .glyph{width:43px;height:43px}.node .progress{margin-top:5px;gap:3px}.node .progress i{height:3px}
@@ -615,6 +615,32 @@ dialog.implDialog{width:min(648px,94vw);overscroll-behavior:contain}
 .guideEnd small{flex:1 1 220px}
 .guideEnd button{margin-left:auto}
 @media(max-width:480px){.implGuide{font-size:13px}.implDialog .helpTitle h2{font-size:16px}.exampleLines div{grid-template-columns:30px minmax(0,1fr)}}
+.node .role{display:block;margin-top:3px;font-size:13px;color:#566780;line-height:1.45;white-space:nowrap}
+.node.hub:not(.personal) .role,.node.hub.s2 .role{color:#f0f4ff}
+.world .node:not(.personal) .caption{margin-top:4px;font-size:12px}
+.node.shared:not(.personal){background:#f1f5ff;border-color:#cdd9ee}
+.shared .role{display:inline}
+.world .shared:not(.personal) .caption{display:inline-flex;margin-left:16px}
+.world .node .glyph{width:53px;height:53px}
+.world .node.hub .glyph{width:62px;height:62px}
+.crosscut{position:absolute;top:489px;left:28px;right:28px;height:34px;display:flex;align-items:center;gap:16px;color:#586989;font-size:14px;letter-spacing:1px;justify-content:center}
+.crosscut:before,.crosscut:after{content:"";height:1px;background:#cbd6e9;flex:1}
+.node.shared.personal .role{display:none}
+.wire .lit path{stroke-width:2.5}
+.moduleFlow{margin:12px 0 18px;display:grid;gap:6px;font-size:13px;color:#526584}
+.moduleFlow b{margin-right:8px;font-weight:500}
+.moduleFlow a{color:var(--blue)}
+.moduleFlow a:hover{text-decoration:underline}
+.nodeHint{line-height:1.6;color:#4b6080;padding:10px 12px;background:#f5f7fc;border-radius:9px;margin:14px 0;font-size:13px}
+@media(max-width:740px){
+ .world .node .glyph,.world .node.hub .glyph{width:40px;height:40px}
+ .world .node .role,.world .shared .glyph{display:none}
+ .world .node:not(.personal) .caption{font-size:10.5px;gap:2px;flex-wrap:wrap;margin:2px 0 0}
+ .crosscut{top:425px;left:8px;right:8px;letter-spacing:0;font-size:12px}
+ .world .node.shared .role{display:block;font-size:11px}
+ .world .node.shared .caption{margin-left:0}
+ .world .node.shared.personal .role{display:none}
+}
 </style>
 </head>
 <body>
@@ -666,7 +692,7 @@ SOFTWARE.
 <div id="shell"><header id="head"></header><div id="sub"></div><div id="body"><main class="main canvas" id="space"></main><aside id="panel" hidden></aside></div></div>
 <dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
 
-<script id="team-data" type="application/json">{"members": [{"login": "demo-a", "name": "demo-a"}, {"login": "demo-b", "name": "demo-b"}], "map": {"modules": {"任务与规划": ["任务解析", "验收条件", "任务拆解", "动态重规划"], "上下文管理": ["上下文构建", "信息选择", "上下文压缩", "历史信息卸载", "动态检索", "预算分配"], "记忆与会话": ["短期状态", "会话恢复", "长期记忆", "记忆失效"], "模型交互": ["模型适配", "响应解析", "流式处理", "模型路由"], "核心循环": ["循环调度", "动作分发", "错误恢复", "运行终止"], "工具与环境": ["工具注册", "参数校验", "沙箱执行", "结果反馈"], "预算与权限": ["调用预算", "时间预算", "权限校验", "操作审批"], "任务验证": ["完成条件检查", "独立验收", "回归验证", "失败回传"], "轨迹与评测": ["事件记录", "用量统计", "同题对照", "交叉复现"]}, "tags": ["任务与规划", "上下文管理", "记忆与会话", "模型交互", "核心循环", "工具与环境", "预算与权限", "任务验证", "轨迹与评测"], "types": ["论文", "博客", "开源", "技术分享", "文档", "协议", "技术文章"]}, "repo": "", "commit": "", "viewer": "demo-a", "notes": [{"login": "demo-b", "path": "members/demo-b/experiences/EXP-21.json", "entry": {"kind": "note", "module": "上下文管理", "topic": "上下文压缩", "issue": "如何降低长任务的输入消耗？", "title": "只保留最后五轮对话会丢掉最初的限制条件", "version": "v2.1", "rounds": [{"dataset": "工具任务集 A", "condition": "模型 M1", "metric": "13/20 · 23k Token", "report": ""}, {"dataset": "工具任务集 A", "condition": "模型 M1", "metric": "10/20 · 16k Token", "report": ""}], "reflection": "节省了输入，但有三道原本通过的题在裁剪后失败，暂时保留原配置。", "result": "输入减少了 7k Token，通过数从 13 题降至 10 题。", "baseline": 1, "final": 2, "adopt": 0}}, {"login": "demo-b", "path": "members/demo-b/experiences/EXP-22.json", "entry": {"kind": "note", "module": "上下文管理", "topic": "信息选择", "issue": "怎样避免筛选材料时漏掉用户约束？", "title": "固定保留用户目标，再按相关性筛选工具结果", "version": "v2.2", "rounds": [{"dataset": "长任务集 A", "condition": "模型 M1", "metric": "约束满足 12/20", "report": ""}, {"dataset": "长任务集 A", "condition": "模型 M1", "metric": "约束满足 17/20", "report": ""}], "reflection": "先把用户指定的格式和范围单独保存，再压缩长文本。", "result": "约束满足数从 12 题增至 17 题。", "baseline": 1, "final": 2, "adopt": 2}}, {"login": "demo-a", "path": "members/demo-a/experiences/EXP-12.json", "entry": {"kind": "note", "module": "任务与规划", "topic": "任务拆解", "issue": "怎样减少多步任务中遗漏的交付项？", "title": "把交付物写成逐项检查清单，减少了漏项", "version": "v1.2", "rounds": [{"dataset": "多步任务 A", "condition": "模型 M1", "metric": "完整交付 11/20", "report": ""}, {"dataset": "多步任务 A", "condition": "模型 M1", "metric": "完整交付 16/20", "report": ""}], "reflection": "拆分前先列明交付物，最后逐项检查。对只需一步的任务无需拆分。", "result": "完整交付从 11 题增加到 16 题。", "baseline": 1, "final": 2, "adopt": 2}}], "knowledge": [{"login": "demo-b", "path": "knowledge/demo-b/KN-2.json", "entry": {"kind": "library", "title": "复盘实验时先对齐任务编号", "type": "技术分享", "tag": "轨迹与评测", "idea": "把同一批任务分成持续通过、新增通过、新增失败、持续失败四组，优先查看新增失败的轨迹。"}}, {"login": "demo-a", "path": "knowledge/demo-a/KN-1.json", "entry": {"kind": "library", "title": "样例：如何比较两组上下文压缩实验", "type": "技术分享", "tag": "上下文管理", "idea": "先核对数据集、模型条件和基线，再比较结果。"}}]}</script>
+<script id="team-data" type="application/json">{"members": [{"login": "demo-a", "name": "demo-a"}, {"login": "demo-b", "name": "demo-b"}], "map": {"modules": {"任务与规划": ["任务解析", "验收条件", "任务拆解", "动态重规划", "目标更新"], "上下文管理": ["上下文构建", "信息选择", "上下文压缩", "历史信息卸载", "动态检索", "预算分配", "输出截断"], "记忆与会话": ["短期状态", "会话恢复", "长期记忆", "记忆失效", "检查点"], "模型交互": ["模型适配", "响应解析", "流式处理", "模型路由"], "核心循环": ["循环调度", "动作分发", "错误恢复", "运行终止", "暂停与续跑"], "工具调度": ["工具注册", "参数校验", "结果反馈", "工具路由", "动态发现"], "预算与权限": ["调用预算", "时间预算", "权限校验", "操作审批", "网络策略", "凭据保护"], "任务验证": ["完成条件检查", "独立验收", "回归验证", "失败回传", "提交确认", "产物校验"], "轨迹与评测": ["事件记录", "用量统计", "同题对照", "交叉复现", "异常追踪", "审批记录"], "执行环境": ["沙箱执行", "终端会话", "进程管理", "超时处理", "输出采集", "退出状态"], "子任务编排": ["任务委派", "上下文隔离", "并发调度", "结果汇总", "取消与回收"]}, "tags": ["任务与规划", "上下文管理", "记忆与会话", "模型交互", "核心循环", "工具调度", "预算与权限", "任务验证", "轨迹与评测", "执行环境", "子任务编排", "工具与环境"], "types": ["论文", "博客", "开源", "技术分享", "文档", "协议", "技术文章"], "architecture": {"任务与规划": {"role": "明确目标和交付条件", "summary": "把请求拆成可执行的步骤。用户改变要求时，更新目标和验收条件，并撤回过期计划。", "topics": {"任务解析": "提取任务目标和约束，给后续步骤保留同一份原始要求。", "验收条件": "把用户预期写成可独立检查的条件。", "任务拆解": "区分步骤的前置依赖，标明当前可以开展的动作。", "动态重规划": "收到新证据或遇到阻塞时，调整剩余步骤。", "目标更新": "把最新要求写回当前任务，保留仍有效的约束，避免继续执行旧指令。"}}, "上下文管理": {"role": "组织本轮模型输入", "summary": "从任务目标、对话和工具回执组装本轮输入。压缩或截短内容时，保留关键约束和原文入口。", "topics": {"上下文构建": "把目标、对话和工具结果组合为当前请求。", "信息选择": "按任务相关性决定哪些材料进入本轮输入。", "上下文压缩": "用摘要缩短历史记录，保留关键事实和原始约束。", "历史信息卸载": "把长工具输出保存在外部，只在上下文里留下预览和引用。", "动态检索": "在需要时按任务状态找回此前卸载的原文。", "预算分配": "为系统指令、历史、工具回执和模型输出分别预留空间。", "输出截断": "标明省略了哪些内容，用快照引用找回同一次调用的完整输出。"}}, "记忆与会话": {"role": "保存和恢复任务状态", "summary": "保存任务进度和未完成动作。恢复会话时核对已生效的操作，再继续运行。", "topics": {"短期状态": "保存本次运行的任务进度和已获得的事实。", "会话恢复": "恢复最近可信的检查点，核对尚未完成的工作。", "长期记忆": "把可复用的知识按项目和适用范围保存。", "记忆失效": "过期或冲突的记忆需要撤销、更新或重新确认。", "检查点": "把计划、待处理的工具调用和已确认的结果一起保存，恢复时避免重复执行。"}}, "模型交互": {"role": "发送请求，解析回复", "summary": "把当前输入发给模型，将回复解析为文本、工具请求或可处理的异常。", "topics": {"模型适配": "在统一消息格式与具体模型协议之间转换。", "响应解析": "区分真正的工具请求、普通文本和格式错误。", "流式处理": "将分段返回的内容组装成完整动作，再决定是否执行。", "模型路由": "按任务要求选择模型，并记录实际使用的配置。"}}, "核心循环": {"role": "决定下一步动作", "summary": "每轮根据模型回复选择调用工具、委派子任务或提交验收。收到结果后更新状态，决定继续、等待还是结束。", "topics": {"循环调度": "每一轮都从当前状态出发，推进一次模型或工具交互。", "动作分发": "将工具请求交给执行环境，将最终回答送去检查。", "错误恢复": "把可恢复的错误反馈给模型，区分模型纠正与自动重试。", "运行终止": "分别记录正常结束、失败、取消和预算耗尽。运行终止不代表任务成功。", "暂停与续跑": "等待用户确认或后台任务时释放控制权，收到对应回执后只恢复一次。"}}, "工具调度": {"role": "选择工具，组装调用", "summary": "把模型发出的调用请求匹配到可用工具，校验参数后交给执行环境，再把结果送回主循环。", "topics": {"工具注册": "向模型提供本次任务允许的工具和参数定义。", "参数校验": "在执行前检查必填项、类型和允许的参数范围。", "结果反馈": "按调用编号返回结构化数据、附件和错误，保留原始字段与类型。", "工具路由": "按工具来源和名称找到具体实现，遇到同名工具时避免误调用。", "动态发现": "根据会话权限刷新可用工具，工具失效时更新模型可见的能力列表。"}}, "预算与权限": {"role": "限制开销，检查授权", "summary": "在模型请求、任务委派和工具执行前核对剩余资源与授权。超出范围时，暂停确认或结束运行。", "topics": {"调用预算": "按模型调用计数，达到限制后停止继续发出请求。", "时间预算": "把截止时间和收尾余量纳入调度。", "权限校验": "根据当前任务授权判断工具和目标路径能否使用。", "操作审批": "在需要额外授权的操作前暂停，并保留原动作。", "网络策略": "统一限制各工具可以访问的地址，并明确区分策略拦截和网络故障。", "凭据保护": "隔离密钥，在工具回执、日志和模型输入中隐藏敏感值。"}}, "任务验证": {"role": "核对实际交付物", "summary": "根据验收条件读取真实产物和下游状态。通过后交付，未通过时把缺失项交还核心循环。", "topics": {"完成条件检查": "检查任务要求的文件、字段或环境变更是否存在。", "独立验收": "使用独立检查器验证实际产物，区分模型声明与任务成功。", "回归验证": "重跑可能受影响的既有任务，识别优化带来的退化。", "失败回传": "把失败项和观察证据反馈给模型，让下一轮可以继续纠正。", "提交确认": "区分已提交、处理中和已生效，只有获得下游确认后才报告完成。", "产物校验": "核对文件版本、生成时间和本次运行记录，排除上一次遗留的产物。"}}, "轨迹与评测": {"role": "追踪调用与结果", "summary": "用任务和调用编号串联模型请求、工具执行、策略决定与验收结果，供复盘和版本对比。", "topics": {"事件记录": "保存同一运行的事件顺序，区分历史回放与本轮新增输出。", "用量统计": "按阶段统计耗时、调用次数和 Token，缺测时保留原因。", "同题对照": "固定比较条件，只对各方都观测到的任务与重复编号作配对。", "交叉复现": "让另一位成员用相同条件复测，再单独看跨项目迁移效果。", "异常追踪": "把错误关联到具体调用，核对执行环境的原始错误和模型实际收到的信息。", "审批记录": "记录授权请求、批准或拒绝及对应动作，便于复核哪些操作真正发生。"}}, "执行环境": {"role": "运行命令，收集结果", "summary": "在隔离环境中启动进程，管理工作目录、终端和后台任务，把输出和真实退出状态交还工具调度。", "topics": {"沙箱执行": "隔离文件、进程和网络访问，限制工具对宿主环境的影响。", "终端会话": "管理工作目录、环境变量和交互输入，按任务隔离终端状态。", "进程管理": "跟踪前台和后台进程，支持查询、取消和清理，区分已启动和已完成。", "超时处理": "到达时限后终止或转交后台执行，并通知调用方当前状态。", "输出采集": "分别收集标准输出、标准错误与生成文件，保留来源和顺序。", "退出状态": "把退出码和终止信号传回调用方，用进程状态判断命令是否成功。"}}, "子任务编排": {"role": "分派工作，汇总进度", "summary": "把可独立执行的工作委派给子任务，隔离各自的上下文和权限，再将结果归还给发起方。", "topics": {"任务委派": "明确每个子任务的目标、输入、权限和交付物，保留与父任务的关联。", "上下文隔离": "仅传递子任务需要的信息，避免把其他会话的内容带入本次执行。", "并发调度": "按依赖和资源限制安排并行任务，避免同时修改同一份产物。", "结果汇总": "按任务标识收集每个分支的结果，过滤重复回执，标出仍缺失的部分。", "取消与回收": "主任务结束前检查未完成的分支，决定等待、取消或交接，并回收资源。"}}}}, "repo": "", "commit": "", "viewer": "demo-a", "notes": [{"login": "demo-b", "path": "members/demo-b/experiences/EXP-21.json", "entry": {"kind": "note", "module": "上下文管理", "topic": "上下文压缩", "issue": "如何降低长任务的输入消耗？", "title": "只保留最后五轮对话会丢掉最初的限制条件", "version": "v2.1", "rounds": [{"dataset": "工具任务集 A", "condition": "模型 M1", "metric": "13/20 · 23k Token", "report": ""}, {"dataset": "工具任务集 A", "condition": "模型 M1", "metric": "10/20 · 16k Token", "report": ""}], "reflection": "节省了输入，但有三道原本通过的题在裁剪后失败，暂时保留原配置。", "result": "输入减少了 7k Token，通过数从 13 题降至 10 题。", "baseline": 1, "final": 2, "adopt": 0}}, {"login": "demo-b", "path": "members/demo-b/experiences/EXP-22.json", "entry": {"kind": "note", "module": "上下文管理", "topic": "信息选择", "issue": "怎样避免筛选材料时漏掉用户约束？", "title": "固定保留用户目标，再按相关性筛选工具结果", "version": "v2.2", "rounds": [{"dataset": "长任务集 A", "condition": "模型 M1", "metric": "约束满足 12/20", "report": ""}, {"dataset": "长任务集 A", "condition": "模型 M1", "metric": "约束满足 17/20", "report": ""}], "reflection": "先把用户指定的格式和范围单独保存，再压缩长文本。", "result": "约束满足数从 12 题增至 17 题。", "baseline": 1, "final": 2, "adopt": 2}}, {"login": "demo-a", "path": "members/demo-a/experiences/EXP-12.json", "entry": {"kind": "note", "module": "任务与规划", "topic": "任务拆解", "issue": "怎样减少多步任务中遗漏的交付项？", "title": "把交付物写成逐项检查清单，减少了漏项", "version": "v1.2", "rounds": [{"dataset": "多步任务 A", "condition": "模型 M1", "metric": "完整交付 11/20", "report": ""}, {"dataset": "多步任务 A", "condition": "模型 M1", "metric": "完整交付 16/20", "report": ""}], "reflection": "拆分前先列明交付物，最后逐项检查。对只需一步的任务无需拆分。", "result": "完整交付从 11 题增加到 16 题。", "baseline": 1, "final": 2, "adopt": 2}}], "knowledge": [{"login": "demo-b", "path": "knowledge/demo-b/KN-2.json", "entry": {"kind": "library", "title": "复盘实验时先对齐任务编号", "type": "技术分享", "tag": "轨迹与评测", "idea": "把同一批任务分成持续通过、新增通过、新增失败、持续失败四组，优先查看新增失败的轨迹。"}}, {"login": "demo-a", "path": "knowledge/demo-a/KN-1.json", "entry": {"kind": "library", "title": "样例：如何比较两组上下文压缩实验", "type": "技术分享", "tag": "上下文管理", "idea": "先核对数据集、模型条件和基线，再比较结果。"}}]}</script>
 <script>
 if(!document.getElementById("team-data").textContent.trim()){
  document.getElementById("head").textContent="Insight Hub"
@@ -678,10 +704,11 @@ const logo='<span class="logo"><svg viewBox="0 0 40 40" width="38" height="38" a
 const colors=[
  ['#3674ee','#5396ff','#cee6ff','#2556c4'],['#7749e4','#a989ff','#e5d8ff','#5132bb'],['#079f94','#46cfc0','#baf7ef','#0f7b80'],
  ['#3974d9','#5da8f7','#d7ebff','#274cb8'],['#c7ceff','#ffffff','#ffffff','#8d9aff'],['#ef9029','#ffbc52','#ffe9bc','#c06922'],
- ['#df6575','#ff94a0','#ffdadc','#bb4867'],['#0f9b74','#46ce99','#bef6da','#00785c'],['#5260e9','#8b9bff','#d8e0ff','#3744c1']]
+ ['#df6575','#ff94a0','#ffdadc','#bb4867'],['#0f9b74','#46ce99','#bef6da','#00785c'],['#5260e9','#8b9bff','#d8e0ff','#3744c1'],
+ ['#3471ab','#669de2','#d4e7ff','#245178'],['#8045ce','#ae82ef','#e1d4ff','#5d3095']]
 let uid=0
 function glyph(n){
- n=n%9
+ n=n%11
  const [a,b,c,d]=colors[n],id='g'+(++uid),ink='url(#'+id+')'
  const plate=(y,top,side1,side2)=>`<g transform="translate(0,${y})"><path d="M6 30 34 45 62 30v6L34 51 6 36Z" fill="${side1}"/><path d="M34 45 62 30v6L34 51Z" fill="${side2}"/><path d="m6 30 28-15 28 15-28 15Z" fill="${top}"/></g>`
  const bar=(x,y,h)=>`<g transform="translate(${x},${y})"><path d="M0 0v-${h}l7 4V4Z" fill="${a}"/><path d="M7 4v-${h}l7-4V0Z" fill="${d}"/><path d="m0 -${h} 7 4 7-4-7-4Z" fill="${b}"/></g>`
@@ -694,21 +721,11 @@ function glyph(n){
  `<g transform="rotate(13 33 35)"><rect x="22" y="11" width="23" height="21" rx="5" stroke="${d}" stroke-width="5"/><rect x="6" y="23" width="55" height="34" rx="6" fill="${d}"/><rect x="5" y="21" width="51" height="33" rx="6" fill="${ink}"/><path d="M5 36h51" stroke="${d}" stroke-width="3"/><path d="M6 26a6 6 0 0 1 6-6h38a6 6 0 0 1 6 6v8H5Z" fill="${b}"/><rect x="25" y="30" width="12" height="12" rx="2" fill="white"/><rect x="29" y="32" width="4" height="5" rx="1" fill="${d}"/></g>`,
  `<path d="M35 4Q45 12 59 13Q60 48 35 62Q11 51 11 13Q25 12 35 4Z" fill="${d}"/><path d="M32 3Q42 11 56 12Q57 46 32 59Q8 48 8 12Q22 11 32 3Z" fill="${ink}"/><path d="M32 10Q40 15 49 17Q49 42 32 52Q15 41 15 17Q24 15 32 10Z" fill="${c}" opacity=".55"/><path d="M25 29v-5a7 7 0 0 1 14 0v5" stroke="white" stroke-width="3.4"/><rect x="22" y="28" width="20" height="14" rx="3" fill="white"/><path d="M32 33v4" stroke="${d}" stroke-width="3"/>`,
  `<g transform="rotate(-11 34 34)"><rect x="13" y="10" width="46" height="49" rx="12" fill="${d}"/><rect x="9" y="6" width="46" height="49" rx="12" fill="${ink}"/><rect x="15" y="12" width="34" height="37" rx="8" fill="${c}" opacity=".48"/><path d="m21 31 8 8 15-17" stroke="#fff" stroke-width="5.5"/></g>`,
- plate(9,c,b,a)+bar(12,38,16)+bar(27,45,28)+bar(42,37,35)]
+ plate(9,c,b,a)+bar(12,38,16)+bar(27,45,28)+bar(42,37,35),
+ `<rect x="7" y="13" width="56" height="43" rx="7" fill="${d}"/><rect x="5" y="10" width="56" height="43" rx="7" fill="${ink}"/><path d="M6 21H60" stroke="${c}" stroke-width="2"/><path d="m16 29 8 7-8 7m15 0h13" stroke="white" stroke-width="3.5"/><circle cx="13" cy="16" r="2" fill="white"/>`,
+ `<path d="M34 21V33M12 46V33H56V46M34 33V46" stroke="${a}" stroke-width="4"/><rect x="22" y="6" width="24" height="18" rx="5" fill="${ink}"/>`+[4,26,48].map(x=>`<rect x="${x}" y="44" width="16" height="15" rx="4" fill="${d}"/><rect x="${x}" y="41" width="16" height="15" rx="4" fill="${ink}"/>`).join('')]
  return `<svg class="glyph" viewBox="0 0 68 68" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round"><defs><linearGradient id="${id}" x1="0" x2="1" y1=".15" y2=".75"><stop stop-color="${b}"/><stop offset=".92" stop-color="${a}"/></linearGradient></defs><ellipse cx="34" cy="58" rx="24" ry="5" fill="${d}" opacity=".095"/>${shapes[n]}</svg>`
 }
-
-const descriptions=[
- ['任务与规划','把目标和约束整理为可执行步骤，记录当前进度。',['任务解析','验收条件','任务拆解','动态重规划'],['提取任务目标和约束，给后续步骤保留同一份原始要求。','把用户预期写成可独立检查的条件。','区分步骤的前置依赖，标明当前可以开展的动作。','收到新证据或遇到阻塞时，调整剩余步骤。']],
- ['上下文管理','为每次模型调用准备输入，在有限窗口中保留任务需要的信息。',['上下文构建','信息选择','上下文压缩','历史信息卸载','动态检索','预算分配'],['把目标、对话和工具结果组合为当前请求。','按任务相关性决定哪些材料进入本轮输入。','把早期记录缩短，给当前操作留出空间。压缩后仍需要能恢复关键事实。','把长工具输出保存在外部，只在上下文里留下预览和引用。','在需要时按任务状态找回此前卸载的原文。','为系统指令、历史、工具回执和模型输出分别预留空间。']],
- ['记忆与会话','在轮次或会话切换后延续必要状态，避免把已经做过的动作再做一遍。',['短期状态','会话恢复','长期记忆','记忆失效'],['保存本次运行的任务进度和已获得的事实。','恢复最近可信的检查点，核对尚未完成的工作。','把可复用的知识按项目和适用范围保存。','过期或冲突的记忆需要撤销、更新或重新确认。']],
- ['模型交互','把当前输入发给模型，将回复解析为文本、工具请求或可处理的异常。',['模型适配','响应解析','流式处理','模型路由'],['在统一消息格式与具体模型协议之间转换。','区分真正的工具请求、普通文本和格式错误。','将分段返回的内容组装成完整动作，再决定是否执行。','按任务要求选择模型，并记录实际使用的配置。']],
- ['核心循环','协调模型、工具和验收过程，决定下一步动作以及何时交还控制权。',['循环调度','动作分发','错误恢复','运行终止'],['每一轮都从当前状态出发，推进一次模型或工具交互。','将工具请求交给执行环境，将最终回答送去检查。','把可恢复的错误反馈给模型，区分模型纠正与自动重试。','分别记录正常结束、失败、取消和预算耗尽。运行终止不代表任务成功。']],
- ['工具与环境','把动作请求变成可核对的环境变化，并返回结果或错误。',['工具注册','参数校验','沙箱执行','结果反馈'],['向模型提供本次任务允许的工具和参数定义。','在执行前检查必填项、类型和允许的参数范围。','在隔离环境内执行动作，并限制可读写的范围。','把结果、可恢复的错误与输出截断信息交给下一轮。']],
- ['预算与权限','限制运行成本和可执行的动作，在越界前中断或请求确认。',['调用预算','时间预算','权限校验','操作审批'],['按模型调用计数，达到限制后停止继续发出请求。','把截止时间和收尾余量纳入调度。','根据当前任务授权判断工具和目标路径能否使用。','在需要额外授权的操作前暂停，并保留原动作。']],
- ['任务验证','将实际产物与约定的验收条件比较，决定是否需要继续修正。',['完成条件检查','独立验收','回归验证','失败回传'],['检查任务要求的文件、字段或环境变更是否存在。','使用独立检查器验证实际产物，区分模型声明与任务成功。','重跑可能受影响的既有任务，识别优化带来的退化。','把失败项和观察证据反馈给模型，让下一轮可以继续纠正。']],
- ['轨迹与评测','把模型输入、工具动作和最终结果按时间对齐，供实验比较与复核。',['事件记录','用量统计','同题对照','交叉复现'],['保存同一运行的事件顺序，区分历史回放与本轮新增输出。','按阶段统计耗时、调用次数和 Token，缺测时保留原因。','固定比较条件，只对各方都观测到的任务与重复编号作配对。','让另一位成员用相同条件复测，再单独看跨项目迁移效果。']]
-]
 
 const $=s=>document.querySelector(s), head=$('#head'), sub=$('#sub'), main=$('#space'), panel=$('#panel'), modal=$('#modal')
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -729,11 +746,14 @@ const status=n=>'<span class="flex g8 s'+n+'txt"><i class="dot s'+n+'"></i>'+sta
 
 // 只向地图注入已发布记录，投稿和审核使用独立的本地状态。
 const data=JSON.parse($('#team-data').textContent)
+const architecture=data.map.architecture||{}
 const modules=Object.entries(data.map.modules).map(([name,points])=>{
- const d=descriptions.find(([label])=>name===label)
- return [name,d?.[1]||'',points,points.map(p=>d?.[3][d[2].indexOf(p)]||'')]
+ const info=architecture[name]
+ return [name,info?.summary||'',points,points.map(p=>info?.topics[p]||'')]
 })
-let canonical=modules.length===descriptions.length&&modules.every(([name],i)=>name===descriptions[i][0])
+const layout=['任务与规划','上下文管理','记忆与会话','模型交互','核心循环','工具调度','预算与权限','任务验证','轨迹与评测','执行环境','子任务编排']
+const matchesLayout=()=>modules.length===layout.length&&layout.every((name,i)=>modules[i][0]===name)
+let canonical=matchesLayout()
 const point=(m,t)=>modules[m][2][t], total=m=>modules[m][2].length
 const members=new Map(data.members.map(({login,name})=>[login,name||login]))
 const books=data.knowledge.map(({login,entry})=>({...entry,o:login}))
@@ -784,55 +804,55 @@ function byQuestion(items){
 }
 
 const compact=matchMedia('(max-width:740px)')
-const portraitPaths=[
- 'M107 73H127','M253 73H233',
- 'M56 128V143Q56 153 66 153H134Q144 153 144 163V176',
- 'M216 178V163Q216 153 226 153H294Q304 153 304 143V130',
- 'M168 128V176','M192 178V130',
- 'M129 220H109','M107 246H127','M231 220H251','M253 246H233',
- 'M56 338V323Q56 313 66 313H134Q144 313 144 303V290',
- 'M168 288V336','M192 338V290',
- 'M216 288V303Q216 313 226 313H294Q304 313 304 323V336',
- 'M231 393H251','M107 393H127'
-]
-const portrait=modules.map((_,i)=>({x:[56,180,304][i%3],y:[73,233,393][Math.floor(i/3)],w:102,h:110}))
-const landscape=modules.map((_,i)=>({x:[146,570,994][i%3],y:[64,280,496][Math.floor(i/3)],w:i===4?260:240,h:i===4?114:98}))
-// 两条线方向不同，分开展示请求和反馈。
+// 前三行是运行路径。预算、授权和轨迹记录覆盖整个过程。
+const grid=[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,3],[1,2],[1,3],[2,2],[0,2]]
+function position(m){
+ const [col,row]=grid[m]
+ if(compact.matches)return row===3?{x:92+176*col,y:512,w:166,h:80}:
+  {x:57+123*col,y:60+154*row,w:104,h:108}
+ return row===3?{x:353+434*col,y:581,w:406,h:90}:
+  {x:156+414*col,y:64+176*row,w:m===4?276:258,h:m===4?122:110}
+}
+// 起点、终点、桌面连线、标注、标注坐标、反馈标识、窄屏连线。
 const links=[
- [0,1,'M266 64H448','任务目标',358,53,0],
- [2,1,'M874 64H692','检索记忆',782,53,0],
- [0,4,'M146 113V153Q146 169 162 169H480Q496 169 496 185V221','执行计划',318,158,0],
- [4,2,'M682 223V185Q682 169 698 169H978Q994 169 994 153V115','保存状态',826,158,1],
- [1,4,'M548 113V221','模型输入',506,142,0],
- [4,1,'M592 223V115','更新上下文',637,201,1],
- [4,3,'M440 260H268','模型请求',353,248,0],
- [3,4,'M266 300H438','模型回复',353,324,1],
- [4,5,'M700 260H872','调用工具',787,248,0],
- [5,4,'M874 300H702','工具反馈',787,324,1],
- [6,4,'M146 447V407Q146 391 162 391H447Q463 391 463 375V339','执行约束',318,380,0],
- [4,7,'M548 337V445','交付检查',506,367,0],
- [7,4,'M592 447V339','未通过',629,420,1],
- [4,8,'M644 337V375Q644 391 660 391H978Q994 391 994 407V445','运行事件',826,380,0],
- [7,8,'M690 496H872','验收记录',781,484,0],
- [6,7,'M266 496H448','剩余预算',358,484,0]]
+ [0,1,'M285 64H439','目标与约束',363,52,0,'M109 60H126'],
+ [2,1,'M855 64H701','恢复历史',777,52,1,'M251 60H234'],
+ [4,2,'M660 179V163Q660 150 673 150H971Q984 150 984 137V121','保存状态',831,140,1,'M218 160V149Q218 137 230 137H291Q303 137 303 125V116'],
+ [1,4,'M550 119V177','本轮输入',506,153,0,'M166 114V158'],
+ [4,1,'M590 179V121','写回',619,157,1,'M194 160V116'],
+ [4,3,'M432 220H287','模型请求',358,208,0,'M128 199H111'],
+ [3,4,'M285 260H430','模型回复',358,283,1,'M109 229H126'],
+ [4,5,'M708 220H853','工具调用',781,208,0,'M232 199H249'],
+ [5,4,'M855 260H710','结果或错误',781,283,1,'M251 229H234'],
+ [5,9,'M962 295V359','执行指令',917,331,0,'M289 268V312'],
+ [9,5,'M1006 361V297','执行回执',1053,331,1,'M317 314V270'],
+ [4,10,'M449 301V304Q449 314 439 314H145Q135 314 135 324V359','委派任务',223,305,0,'M142 268V277Q142 283 136 283H50Q44 283 44 289V312'],
+ [10,4,'M177 361V353Q177 342 188 342H473Q484 342 484 331V303','汇总结果',315,361,1,'M70 314V306Q70 299 77 299H148Q155 299 155 292V270'],
+ [4,7,'M550 301V359','提交验收',515,334,0,'M180 268V312'],
+ [7,4,'M590 361V303','返回缺项',633,334,1,'M205 314V270']]
+const shared=[6,8]
+function scope(m){
+ return shared.includes(m)?'覆盖全部运行模块':shared.map(i=>`<a href="${moduleUrl(i,-1)}">${esc(modules[i][0])}</a>`).join(' · ')
+}
+
 function wire(){
  const palette=['#8598c6','#539b9f','#465be2']
  const defs=palette.map((color,k)=>'<marker id="end'+k+'" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5 0 10 2.2 5Z" fill="'+color+'"/></marker>').join('')
- return '<svg aria-hidden="true" class="wire" width="100%" height="100%"><defs>'+defs+'</defs>'+links.map(([i,j,path,txt,x,y,k],index)=>'<g data-edge="'+i+'-'+j+'"><title>'+txt+'</title><path d="'+(compact.matches?portraitPaths[index]:path)+'" fill="none" stroke="'+palette[k]+'" stroke-width="1.55" '+(k?'stroke-dasharray="5 5"':'')+' marker-end="url(#end'+k+')"/><text x="'+x+'" y="'+y+'" text-anchor="middle">'+txt+'</text></g>').join('')+'</svg>'
+ return '<svg aria-hidden="true" class="wire" width="100%" height="100%"><defs>'+defs+'</defs>'+links.map(([i,j,path,txt,x,y,k,small])=>'<g data-edge="'+i+'-'+j+'"><title>'+txt+'</title><path d="'+(compact.matches?small:path)+'" fill="none" stroke="'+palette[k]+'" stroke-width="1.55" '+(k?'stroke-dasharray="5 5"':'')+' marker-end="url(#end'+k+')"/><text x="'+x+'" y="'+y+'" text-anchor="middle">'+txt+'</text></g>').join('')+'</svg>'
 }
 function highlight(m){
  document.querySelectorAll('[data-edge]').forEach(el=>{
- const near=el.dataset.edge.split('-').includes(String(m))
+ const near=shared.includes(m)||el.dataset.edge.split('-').includes(String(m))
  el.classList.toggle('off',m>=0&&!near)
  el.classList.toggle('lit',m>=0&&near)
  })
 }
 function tile(m){
- const [name,,pts]=modules[m],{x,y,w,h}=(compact.matches?portrait:landscape)[m],l=level(m),n=score(m),s='s'+l
+ const [name,,pts]=modules[m],{x,y,w,h}=position(m),l=level(m),n=score(m),s='s'+l
  const nchange=owner&&release>0?n-score(m,release-1):0
  const change=nchange>0?'<span class="chip">新增 '+nchange+' 项</span>':''
  const present=owner?'<span class="caption"><span class="'+s+'txt">'+stateName[l]+'</span> '+n+' / '+pts.length+'</span><span class="progress">'+pts.map((_,i)=>'<i class="'+(active(m,i)?'lit':'')+'"></i>').join('')+'</span>':'<span class="caption">'+pts.length+' 个技术点<span class="count"> · '+forTopic(m,-1).length+' 条实践</span></span>'
- return `<button class="node ${m===4?'hub ':''}${owner?'personal '+s:''}" data-mid="${m}" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">${change}${glyph(m)}<span><b>${esc(name)}</b>${present}</span>${owner?icon(['Circle','CircleDashed','CircleCheck'][l],'stateicon '+s+'txt'):icon('ChevronRight','arr')}</button>`
+ return `<button class="node ${shared.includes(m)?'shared ':''}${m===4?'hub ':''}${owner?'personal '+s:''}" data-mid="${m}" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px">${change}${glyph(m)}<span><b>${esc(name)}</b><span class="role">${esc(architecture[name]?.role)}</span>${present}</span>${owner?icon(['Circle','CircleDashed','CircleCheck'][l],'stateicon '+s+'txt'):icon('ChevronRight','arr')}</button>`
 }
 function legend(){
  const key=(v,c,dash)=>'<span><svg viewBox="0 0 31 12"><path d="M0 6H26" stroke="'+c+'" stroke-width="1.6" '+(dash?'stroke-dasharray="5 3"':'')+'/><path d="M24 2L31 6 24 10Z" fill="'+c+'"/></svg>'+v+'</span>'
@@ -891,7 +911,7 @@ function publicPractices(m,t){
  const filtered=t>=0,groups=byQuestion(forTopic(m,t))
  const visible=filtered?groups:groups.slice(0,3)
  const empty=filtered?'「'+esc(point(m,t))+'」暂无成员实践。':'暂无相关实践，可以上传第一条经验。'
- return `<h3 class="section">成员实践 <small>${groups.length} 个问题</small>
+ return `${filtered&&modules[m][3][t]?'<p class="nodeHint">'+esc(modules[m][3][t])+'</p>':''}<h3 class="section">成员实践 <small>${groups.length} 个问题</small>
  ${filtered?htmlBtn('data-filter-point="-1"','看全部','','plain clearPoint'):''}
  ${viewer?htmlBtn('data-new="note"','模拟投稿','Plus','plain right'):''}</h3>
  ${visible.map(g=>questionPreview(g,filtered)).join('')||blank(empty)}
@@ -902,6 +922,13 @@ function filterPoint(i){
  panel.querySelectorAll('.pointChip').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.filterPoint===topic)))
  panel.querySelector('#panelPractices').innerHTML=publicPractices(picked,topic)
  setUrl()
+}
+function moduleFlow(m){
+ if(!canonical)return ''
+ if(shared.includes(m))return '<div class="moduleFlow">'+scope(m)+'</div>'
+ const row=(label,ids)=>ids.length?`<div><b>${label}</b>${ids.map(i=>`<a href="${mapUrl(i,-1)}">${esc(modules[i][0])}</a>`).join(' · ')}</div>`:''
+ return '<div class="moduleFlow">'+row('接收自',links.filter(([,to])=>to===m).map(([from])=>from))
+  +row('发送至',links.filter(([from])=>from===m).map(([,to])=>to))+'</div>'
 }
 function publicIntro(m,t){
  const [name,summary,pts]=modules[m],records=forTopic(m,-1)
@@ -914,7 +941,7 @@ function publicIntro(m,t){
  ${htmlBtn('data-dismiss aria-label="关闭概览"','','X','action')}</div>
  <div class="pad brief"><div class="flex g12">${moduleGlyph(m)}<div class="grow"><h2 class="panelTitle">${esc(name)}</h2>
  <div class="overviewCount"><small>${pts.length} 个技术点 · ${countMembers(records)} 位成员 · ${records.length} 条实践</small></div></div></div>
- <p class="panelIntro">${esc(summary)}</p>
+ <p class="panelIntro">${esc(summary)}</p>${moduleFlow(m)}
  <div class="pointChips" role="group" aria-label="按技术点筛选成员实践">${points}</div>
  <section id="panelPractices" aria-live="polite">${publicPractices(m,t)}</section>
  ${jump(m,t,false)}</div>`
@@ -951,11 +978,12 @@ function recordFoot(n){
  </div>`
 }
 function moduleRelations(m){
+ if(shared.includes(m))return modules.map(([name],i)=>shared.includes(i)?'':`<a class="relation" href="${moduleUrl(i,-1)}">${esc(name)}<small>${m===6?'运行约束':'记录事件'}</small></a>`).join('')
  return links.filter(([from,to])=>from===m||to===m).map(([from,to,,label])=>{
   const incoming=to===m,j=incoming?from:to
   return `<a class="relation" href="${moduleUrl(j,-1)}" aria-label="${esc(modules[from][0])}，${label}，${esc(modules[to][0])}">
    ${icon(incoming?'ArrowLeft':'ArrowRight')}<span>${esc(modules[j][0])}</span><small>${label}</small></a>`
- }).join('')
+ }).join('')+'<div class="moduleFlow">'+scope(m)+'</div>'
 }
 function practiceFacts(n){
  return facts([['技术问题',n.issue],['收录理由',n.reason],['实测变化',n.result],['经验与反思',n.reflection],['适用边界',n.limit],['技术方案',n.idea]])
@@ -1101,7 +1129,7 @@ function insightFields(t,d){
  <small>留空沿用原归类。新建议由审核人确认后再进入地图。</small>
  <label>模块<input id="newModule" list="existingModules" placeholder="${esc(t.module)}" value="${esc(d.proposal?d.module:'')}"></label>
  <datalist id="existingModules">${options(modules.map(m=>m[0]),'')}</datalist>
- <label>技术点<input id="newTopic" placeholder="${esc(t.topic)}" value="${esc(d.proposal?d.topic:'')}"></label></details></div>`
+ <label>技术点<input id="newTopic" list="existingPoints" placeholder="${esc(t.topic)}" value="${esc(d.proposal?d.topic:'')}"></label><datalist id="existingPoints">${options(modules.flatMap(m=>m[2]),'')}</datalist></details></div>`
 }
 function collectInsight(t){
  const value=id=>$(id).value.trim(),module=value('#newModule')||t.module,topic=value('#newTopic')||t.topic
@@ -1109,6 +1137,10 @@ function collectInsight(t){
   proposal:!!(module||topic)&&(!inMap(module,topic)||module!==t.module||topic!==t.topic),module,topic}
 }
 function bindImport(){
+ $('#newTopic').onchange=e=>{
+  const match=modules.find(m=>m[2].includes(e.target.value))
+  if(match&&!$('#newModule').value)$('#newModule').value=match[0]
+ }
  $('#readMd').onclick=()=>$('#mdFile').click()
  $('#mdFile').onchange=async e=>{
   const file=e.target.files[0],status=$('#fileStatus')
@@ -1299,7 +1331,7 @@ function drawHead(){
 }
 function drawMap(){
  main.className='main canvas'
- main.innerHTML=view?tree():'<div id="viewport"><div class="world">'+wire()+modules.map((_,m)=>tile(m)).join('')+'</div></div><div class="lower">'+legend()+zoomButtons()+'</div>'
+ main.innerHTML=view?tree():'<div id="viewport"><div class="world">'+wire()+'<div class="crosscut">贯穿整个运行过程</div>'+modules.map((_,m)=>tile(m)).join('')+'</div></div><div class="lower">'+legend()+zoomButtons()+'</div>'
  if(!view)bindMap()
  drawPanel()
 }
@@ -1394,6 +1426,11 @@ const baseNotes=records.slice()
 const baseMap=JSON.stringify(modules)
 function updateRecords(){
  modules.splice(0,modules.length,...JSON.parse(baseMap))
+ for(const p of [...Object.values(state.items),...Object.values(state.drafts)]){
+  if(p?.module!=='工具与环境')continue
+  const name=p.topic==='沙箱执行'?'执行环境':'工具调度'
+  if(inMap(name,p.topic))p.module=name
+ }
  const additions=tasks.filter(t=>state.items[t.id]?.status==='已发布').sort((a,b)=>state.items[a.id].time-state.items[b.id].time).map(t=>{
   const post=state.items[t.id],module=post.module||t.module,topic=post.topic||t.topic
   let m=modules.findIndex(x=>x[0]===module)
@@ -1401,7 +1438,7 @@ function updateRecords(){
   if(!modules[m][2].includes(topic)){modules[m][2].push(topic);modules[m][3].push('团队新增技术点')}
   return {...t,implementation_url:post.implementation_url,module,topic,m,t:modules[m][2].indexOf(topic),issue:post.issue||t.issue,title:post.title||post.text.split(/[。！？\n]/)[0].slice(0,50)||t.issue,reflection:post.text,idea:post.method,limit:post.limit,reason:post.reason}
  }).reverse()
- canonical=modules.length===descriptions.length
+ canonical=matchesLayout()
  records.splice(0,records.length,...additions,...baseNotes)
 }
 updateRecords()
@@ -1655,7 +1692,7 @@ function search(){
   const row=(url,title,desc)=>`<a class="row" href="${url}"><div class="grow"><b>${esc(title)}</b><br><small>${esc(desc)}</small></div>${icon('ChevronRight')}</a>`
   const hits=[]
   for(const o of logins)if(matches(o,nameOf(o)))hits.push(row(home(o),nameOf(o),'@'+o))
-  modules.forEach(([name,,points],m)=>points.forEach((p,t)=>{if(matches(name,p))hits.push(row('#public/map'+coordinates(m,t),p,name))}))
+  modules.forEach(([name,,points],m)=>points.forEach((p,t)=>{if(matches(name,p,modules[m][3][t],architecture[name]?.role))hits.push(row(home(owner,'map')+coordinates(m,t)+versionParam(),p,name))}))
   for(const n of records)if(matches(n.module,n.topic,n.issue,n.title,n.idea,n.version,n.result,n.reflection,n.limit,n.o,nameOf(n.o),...n.rounds.flatMap(Object.values)))hits.push(row(recordLink(n),n.title,n.topic+' · '+nameOf(n.o)+' @'+n.o+' · '+n.version))
   for(const b of books)if(matches(b.type,b.title,b.tag,b.idea,b.o,nameOf(b.o)))hits.push(row('#library?q='+enc(b.title),b.title,'公开示例 · '+b.type))
   $('.results').innerHTML=hits.join('')||blank('没有匹配的结果。')
