@@ -579,6 +579,14 @@ dialog.wideForm{width:min(740px,95vw)}
 .codeblock details{margin-top:10px}.codeblock summary{cursor:pointer;color:var(--blue)}.inbox h3{padding-top:15px}.inbox .taskrow{padding:14px 0}
 .flowSteps{flex-wrap:wrap}.writing .insightFields textarea{min-height:85px}
 @media(max-width:420px){.flowSteps{gap:6px}.flowSteps i{display:none}.flowSteps span{gap:3px;font-size:11px}.flowSteps b{height:17px;width:17px}.work .footSim{flex-wrap:wrap}}
+.implField{padding:5px 0;min-width:0}
+.implField small,.implLink small{display:block;overflow-wrap:anywhere;line-height:1.6}
+.implField input:invalid{border-color:#c57139}
+.implField input:invalid~#implPreview{color:#a1421b;font-size:13px}
+.implLink{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin:10px 0 14px;min-width:0}
+.implLink .ext{display:inline-flex;align-items:center;gap:5px;color:var(--blue);background:var(--pale);border-radius:7px;padding:6px 10px;font-size:13px;font-weight:600}
+.implLink .ext:hover{background:#e4eaff}
+.implLink small{max-width:100%;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -895,7 +903,7 @@ function memberEvidence(n){
  ${n.reflection?'<p class="boundary"><b>经验与反思</b>'+esc(n.reflection)+'</p>':''}
  ${n.limit?'<p class="boundary"><b>适用边界</b>'+esc(n.limit)+'</p>':''}
  ${n.idea?`<details class="optionalMethod"><summary>技术方案 ${icon('ChevronDown')}</summary><p>${esc(n.idea)}</p></details>`:''}
- ${recordFoot(n)}</div>`
+ ${implementationLink(n)}${recordFoot(n)}</div>`
 }
 function questionRecord({first,entries,question}){
  return `<article class="record questionRecord">
@@ -1056,6 +1064,7 @@ function insightFields(t,d){
  <button type="button" id="readMd" class="plain right">导入 Markdown / TXT</button></div>
  <input hidden type="file" id="mdFile" accept=".md,.markdown,.txt"><small id="fileStatus" role="status"></small>
  <textarea id="insight" rows="6" required placeholder="试过什么？在什么条件下有效，或为什么更差？">${esc(d.reflection)}</textarea>
+ ${implementationField(t,d)}
  <details ${d.title||d.idea||d.limit?'open':''} id="extras"><summary>实践结论、技术方案与适用边界（选填）</summary>
  <label>实践结论<input id="conclusion" maxlength="160" value="${esc(d.title)}" placeholder="留空时取反思的第一句"></label>
  <label>技术方案<textarea rows="3" id="method">${esc(d.idea)}</textarea></label>
@@ -1068,7 +1077,7 @@ function insightFields(t,d){
 }
 function collectInsight(t){
  const value=id=>$(id).value.trim(),module=value('#newModule')||t.module,topic=value('#newTopic')||t.topic
- return {issue:value('#issue'),reflection:value('#insight'),idea:value('#method'),title:value('#conclusion'),limit:value('#limit'),
+ return {implementation_url:value('#implementation'),issue:value('#issue'),reflection:value('#insight'),idea:value('#method'),title:value('#conclusion'),limit:value('#limit'),
   proposal:!!(module||topic)&&(!inMap(module,topic)||module!==t.module||topic!==t.topic),module,topic}
 }
 function bindImport(){
@@ -1090,9 +1099,91 @@ function bindImport(){
   }catch(err){status.textContent=err instanceof TypeError?'请使用 UTF-8 编码。':err.message}
  }
 }
+const githubRepo=url=>/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(url)&&!/\/\.{1,2}$/.test(url)
+const hasCommit=r=>githubRepo(r.repo)&&/^[a-f\d]{40}$/i.test(r.sha)&&!/^0+$/.test(r.sha)
 function codeLink(r){
- return /^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/.test(r.repo)&&/^[a-f\d]{40}$/i.test(r.sha)?
-  '<small>'+external(r.repo+'/commit/'+r.sha,'查看当次代码 · '+r.sha.slice(0,8))+'</small>':''
+ if(!hasCommit(r))return ''
+ return '<small>'+esc([r.repo.slice(19),r.branch,r.version].filter(Boolean).join(' · '))+'</small><small>'+
+  external(r.repo+'/tree/'+r.sha,'查看当次代码 · '+r.sha.slice(0,8))+'</small>'
+}
+// 只有显式提交链接才可以指向早于评测的实现。文件路径沿用实际运行的版本。
+function implementation(t,raw){
+ const run=t.rounds?.[t.final-1],value=String(raw||'').trim()
+ const repo=githubRepo(run?.repo)?run.repo:''
+ const sha=run&&hasCommit(run)?run.sha.toLowerCase():''
+ if(!value&&!sha)return null
+ let base=repo,commit=sha,path='',lines=''
+ if(/^[a-f\d]{40}$/i.test(value))commit=value.toLowerCase()
+ else if(value){
+  if(/[?\\\x00-\x1f\x7f]/.test(value))throw Error('请使用不含查询参数的 GitHub 永久链接或相对文件路径。')
+  const match=value.match(/^(https:\/\/github\.com\/[\w-]+\/[\w.-]+)\/(blob|commit)\/(.+)$/i)
+  if(match){
+   if(!githubRepo(match[1])||repo&&match[1].toLowerCase()!==repo.toLowerCase())throw Error('链接仓库与本次实验不一致，请核对仓库。')
+   base=repo||match[1]
+   const ref=match[3]
+   if(match[2]==='commit'){
+    if(!/^[a-f\d]{40}$/i.test(ref))throw Error('请使用完整的 GitHub 提交链接。')
+    commit=ref.toLowerCase()
+   }else if(/^[a-f\d]{40}\//i.test(ref)){
+    commit=ref.slice(0,40).toLowerCase()
+    path=ref.slice(41)
+   }else if(run?.branch&&ref.startsWith(run.branch+'/'))path=ref.slice(run.branch.length+1)
+   else throw Error('请在 GitHub 文件页按 Y 后复制永久链接，或填写相对文件路径。')
+  }else{
+   if(/^[\w+.-]+:|^\/|^github\.com\//i.test(value))throw Error('请粘贴 GitHub 文件或提交链接，或填写仓库内的相对路径。')
+   path=value
+  }
+  if(path){
+   const range=path.match(/#L([1-9]\d*)(?:-L([1-9]\d*))?$/)
+   if(range){
+    if(range[2]&&BigInt(range[2])<BigInt(range[1]))throw Error('结束行不能小于起始行。')
+    lines=range[0];path=path.slice(0,-lines.length)
+   }
+   if(path.includes('#'))throw Error('行号请写成 #L42 或 #L42-L68。')
+   path=path.split('/').map(part=>{
+    let s
+    try{s=decodeURIComponent(part)}catch{throw Error('请检查文件路径编码。')}
+    if(!s||s==='.'||s==='..'||/[\/\\\x00-\x1f\x7f]/.test(s))throw Error('请填写仓库内的文件路径。')
+    return enc(s)
+   }).join('/')
+  }
+ }
+ if(!base||!commit||/^0+$/.test(commit))throw Error('请先关联评测，或粘贴带完整提交 SHA 的 GitHub 永久链接。')
+ const url=base+(path?'/blob/'+commit+'/'+path+lines:'/commit/'+commit)
+ return {url,commit,path:path?decodeURIComponent(path)+lines:'提交改动',different:!!sha&&sha!==commit}
+}
+function implementationLink(t,raw=t.implementation_url){
+ let target
+ try{target=implementation(t,raw)}catch{return ''}
+ if(!target)return ''
+ const label=target.path+' · '+target.commit.slice(0,8)
+ const jump=t.code?`<button type="button" class="ext" data-example-code="${esc(t.id)}" data-loc="${esc(target.url)}">查看实现代码 · 示例 ${icon('ArrowUpRight')}</button>`:external(target.url,'查看实现代码')
+ return `<div class="implLink">${jump}<small>${esc(label)}${target.different?' · 实现提交与评测提交不同':''}</small></div>`
+}
+function implementationField(t,d){
+ const run=t.rounds?.[t.final-1]
+ const context=run&&hasCommit(run)?[run.repo.slice(19),run.branch,run.version||t.version,run.sha.slice(0,8)].filter(Boolean).join(' · '):''
+ return `<div class="implField"><label for="implementation">实现代码链接</label>
+ ${context?`<small>评测版本　${esc(context)}</small>`:''}
+ <input id="implementation" autocomplete="off" spellcheck="false" value="${esc(d.implementation_url||'')}" placeholder="GitHub 链接、提交 SHA 或 src/memory.py#L42-L68">
+ <small>${context?'留空时展示评测提交的改动。填写文件路径可直达具体代码行。':'可粘贴 GitHub 文件永久链接或历史提交链接。'}</small>
+ <div id="implPreview" aria-live="polite"></div>
+ <details><summary>怎么链接到以前的代码？</summary><small>在 GitHub 打开历史提交，复制提交链接即可查看改动。要指向具体实现，打开该版本的文件，按 Y 固定版本，选中起止行后复制网址。请确保团队有仓库读取权限。</small></details></div>`
+}
+function bindImplementation(t){
+ const field=$('#implementation'),preview=$('#implPreview')
+ field.oninput=()=>{
+  const value=field.value.trim()
+  try{
+   implementation(t,value)
+   field.setCustomValidity('')
+   preview.innerHTML=implementationLink(t,value)
+  }catch(err){
+   field.setCustomValidity(err.message)
+   preview.textContent=err.message
+  }
+ }
+ field.oninput()
 }
 function experiments(p){
  const same=p.rounds.every(x=>x.dataset===p.rounds[0].dataset&&x.condition===p.rounds[0].condition)
@@ -1104,7 +1195,7 @@ function experiments(p){
  <div class="rounds">
  ${p.rounds.map((r,i)=>`<div class="round ${i+1===p.adopt?'pickedRound':''}">
  <span class="idx">${String(i+1).padStart(2,'0')}</span>
- <div class="method"><strong>${esc(r.method||'第 '+(i+1)+' 轮')}</strong>${p.rounds.length>1&&i+1===p.baseline?'<span class="tiny">基线</span>':''}${p.rounds.length>1&&i+1===p.final?'<span class="tiny">本次实验</span>':''}${i+1===p.adopt?'<span class="tiny adopted">正式采用</span>':''}${r.model?'<small>'+esc(r.model)+'</small>':''}${codeLink(r)}${same?'':'<small>'+esc(r.dataset)+' · '+esc(r.condition)+'</small>'}</div>
+ <div class="method"><strong>${esc(r.method||'第 '+(i+1)+' 轮')}</strong>${p.rounds.length>1&&i+1===p.baseline?'<span class="tiny">基线</span>':''}${p.rounds.length>1&&i+1===p.final?'<span class="tiny">本次实验</span>':''}${i+1===p.adopt?'<span class="tiny adopted">正式采用</span>':''}${r.model?'<small>'+esc(r.model)+'</small>':''}${p.code?'':codeLink(r)}${same?'':'<small>'+esc(r.dataset)+' · '+esc(r.condition)+'</small>'}</div>
  <span class="val">${esc(r.metric)}</span><span class="report">${r.report?external(r.report,safeURL(r.report)?'查看完整评测':r.report):'手动记录'}</span>
  </div>`).join('')}
  </div></div>`
@@ -1192,7 +1283,7 @@ function drawNote(n){
  <div class="paper"><div class="flex g8 wrap">${initial(n.o)}${memberLink(n)}
  <span class="tiny ${n.adopt?'adopted':''}">${stamp(n)}</span>
  ${actionLink(moduleUrl(n.m,n.t),esc(n.module)+' / '+esc(n.topic),'','plain right')}</div>
- <h1>${esc(n.title)}</h1>${practiceFacts(n)}
+ <h1>${esc(n.title)}</h1>${implementationLink(n)}${practiceFacts(n)}
  ${ref?actionLink(recordLink(ref),'复现或迁移自 '+author(ref.o)+' · '+esc(ref.title),'GitBranch','link'):''}
  ${experiments(n)}${n.code?codeBlock(n):''}<small>${repo&&data.commit&&n.path&&external(repo+'/blob/'+enc(data.commit)+'/'+n.path.split('/').map(enc).join('/'),'查看合并记录')}</small>
  </div></article></div>`
@@ -1204,10 +1295,39 @@ const tasks=[
  ['demo-b','DEMO-D2',2,1,'v2.3','中断后怎样恢复任务进度？','会话恢复集 D','模型 M1',11,16,18,20,'ce7f2ea12218f1ae294dce23c0256e986feaa580',2,'保留最近一次检查点后，更多中断任务恢复成功，但输入也变长了。可以继续验证只保留关键状态是否足够。']
 ].map(([o,id,m,t,version,issue,dataset,model,a,b,x,y,sha,adopt,example])=>({
  o,id,m,t,version,issue,dataset,model,a,b,x,y,adopt,example,module:modules[m][0],topic:point(m,t),
- code:{url:'https://github.com/'+o+'/harness-demo',sha,baseline:({ 'DEMO-B2':'b1', 'DEMO-C2':'c1', 'DEMO-D2':'d1' })[id].repeat(20)},report_id:id,baseline:1,final:2,
- rounds:[a,b].map((n,i)=>({dataset,model,condition:'温度 0 · 同一组 20 题',metric:n+'/20 通过 · '+(i?y:x)+'k Token',report:id.slice(0,-1)+(i+1)})),
+ code:true,report_id:id,baseline:1,final:2,
+ rounds:[a,b].map((n,i)=>({dataset,model,
+  repo:'https://github.com/'+o+'/harness-demo',sha:i?sha:id.slice(-2,-1).toLowerCase().concat('1').repeat(20),
+  branch:i?({'DEMO-B2':'experiment/context-compression','DEMO-C2':'experiment/response-format','DEMO-D2':'experiment/session-recovery'})[id]:'main',
+  version:i?version:({'DEMO-B2':'v1.3','DEMO-C2':'v1.4','DEMO-D2':'v2.2'})[id],condition:'温度 0 · 同一组 20 题',metric:n+'/20 通过 · '+(i?y:x)+'k Token',report:id.slice(0,-1)+(i+1)})),
  result:`通过率从 ${a*5}% ${a>b?'降':'升'}至 ${b*5}%，平均输入从 ${x}k 变为 ${y}k Token。`
 }))
+const demoCode={
+ 'DEMO-B2':{path:'src/context.py#L2-L4',code:`def compact(history, keep=6):
+    if len(history) <= keep:
+        return history
+    return [summarize(history[:-keep]), *history[-keep:]]`},
+ 'DEMO-C2':{path:'src/response.py#L2-L3',code:`def request(task):
+    hint = "只返回 JSON。"
+    return generate(task, instructions=hint)`},
+ 'DEMO-D2':{path:'src/session.py#L2-L4',code:`def resume(task):
+    state = load_checkpoint(task.id)
+    if state is None:
+        state = initial_state(task)
+    return run(task, state)`}
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-example-code]')
+ if(!button)return
+ const sample=demoCode[button.dataset.exampleCode],t=lookup(button.dataset.exampleCode)
+ if(!sample||!t)return
+ const target=implementation(t,button.dataset.loc)
+ const matching=target.commit===t.rounds[t.final-1].sha&&(target.path===sample.path||target.path==='提交改动'||target.path===sample.path.split('#')[0])
+ show('实现代码示例',`<div class="help"><h3>${esc(target.path)}</h3>
+ <p>模拟仓库 · ${esc(t.rounds[t.final-1].repo.slice(19))} · ${esc(target.commit.slice(0,8))}</p>
+ ${matching?'<pre>'+esc(sample.code)+'</pre>':'<p>此位置仅供演练，未连接真实代码仓库。点击「填入示例」可查看配套示例。</p>'}
+ <p>正式版会直接打开对应的 GitHub 页面。</p></div>`,'wideForm')
+})
 const lookup=id=>tasks.find(t=>t.id===id)
 const baseNotes=records.slice()
 const baseMap=JSON.stringify(modules)
@@ -1218,7 +1338,7 @@ function updateRecords(){
   let m=modules.findIndex(x=>x[0]===module)
   if(m<0)m=modules.push([module,'团队新增模块',[],[]])-1
   if(!modules[m][2].includes(topic)){modules[m][2].push(topic);modules[m][3].push('团队新增技术点')}
-  return {...t,module,topic,m,t:modules[m][2].indexOf(topic),issue:post.issue||t.issue,title:post.title||post.text.split(/[。！？\n]/)[0].slice(0,50)||t.issue,reflection:post.text,idea:post.method,limit:post.limit,reason:post.reason}
+  return {...t,implementation_url:post.implementation_url,module,topic,m,t:modules[m][2].indexOf(topic),issue:post.issue||t.issue,title:post.title||post.text.split(/[。！？\n]/)[0].slice(0,50)||t.issue,reflection:post.text,idea:post.method,limit:post.limit,reason:post.reason}
  }).reverse()
  canonical=modules.length===descriptions.length
  records.splice(0,records.length,...additions,...baseNotes)
@@ -1245,8 +1365,8 @@ function action(key,label,id='',style='primary',ic=''){
 function codeBlock(t){
  return `<div class="codeblock"><b>${icon('GitBranch')} 复现信息</b><small>模拟报告与代码</small>
  ${t.rounds.map((r,i)=>`<details><summary>${i?'本次实验':'对照基线'} · ${esc(r.report)}　查看完整评测</summary>
- <dl><dt>模型</dt><dd>${esc(r.model)}</dd><dt>数据集</dt><dd>${esc(r.dataset)}</dd><dt>配置</dt><dd>${esc(r.condition)}</dd><dt>结果</dt><dd>${esc(r.metric)}</dd>
- <dt>仓库地址</dt><dd>${esc(t.code.url)}</dd><dt>提交 SHA</dt><dd>${esc(i?t.code.sha:t.code.baseline)}</dd></dl></details>`).join('')}</div>`
+ <dl><dt>仓库</dt><dd>${esc(r.repo)}</dd><dt>分支</dt><dd>${esc(r.branch)}</dd><dt>提交 SHA</dt><dd>${esc(r.sha)}</dd><dt>模型</dt><dd>${esc(r.model)}</dd><dt>数据集</dt><dd>${esc(r.dataset)}</dd><dt>配置</dt><dd>${esc(r.condition)}</dd><dt>结果</dt><dd>${esc(r.metric)}</dd>
+ </dl></details>`).join('')}</div>`
 }
 const percent=(n,end)=>((end-n>0?'+':'')+Math.round((end-n)*100/n)+'%')
 function report(t){
@@ -1313,6 +1433,7 @@ function write(t){
  ${action('backToTasks',p?'返回记录':'更换任务',t.id,'plain right')}
  <button class="primary">预览经验 ${icon('ArrowRight')}</button></div></form></div>`,2)
  bindImport()
+ bindImplementation(t)
  $('#compose').oninput=()=>{
   const {reflection,idea,...rest}=collectInsight(t)
   state.drafts[t.id]={...rest,text:reflection,method:idea}
@@ -1330,13 +1451,14 @@ function write(t){
 function reading(t,p){
  return `<div class="readtext"><small>${esc(p.module||t.module)} / ${esc(p.topic||t.topic)}${p.proposal?' · 建议归类':''}</small>
  <h3>${esc(p.issue||t.issue)}</h3>${p.title?'<p>'+esc(p.title)+'</p>':''}
- <h3>经验与反思</h3><p>${esc(p.text)}</p>${p.method?'<h3>技术方案</h3><p>'+esc(p.method)+'</p>':''}
+ <h3>经验与反思</h3><p>${esc(p.text)}</p>${implementationLink(t,p.implementation_url)}${p.method?'<h3>技术方案</h3><p>'+esc(p.method)+'</p>':''}
  ${p.limit?'<h3>适用边界</h3><p>'+esc(p.limit)+'</p>':''}
  ${p.reason?'<h3>收录理由</h3><p>'+esc(p.reason)+'</p>':''}</div>`
 }
 function preview(t){
  const d=draftFor(t)
  if(!d.text.trim())return write(t)
+ try{implementation(t,d.implementation_url)}catch{return write(t)}
  shell('预览经验',`<div class="sheet pair">${report(t)}<section class="writing">${reading(t,d)}
  <div class="notice">先保存到个人经验池。你可以稍后推荐，审核收录后才会进入团队地图。</div>
  <div class="flex g12 wrap composeFoot">${action('edit','返回修改',t.id,'outline right')}${action('keep','保存到个人经验池',t.id,'primary','Check')}</div>
@@ -1391,7 +1513,8 @@ function changePost(t,k){
  if(k==='keep'){
   const d=state.drafts[t.id]
   if(t.o!==viewer||!d?.text.trim()||p&&!['待修改','仅个人'].includes(p.status))return
-  next={...d,status:'仅个人'}
+  try{next={...d,status:'仅个人',implementation_url:implementation(t,d.implementation_url)?.url||''}}
+  catch(err){toast(err.message);return}
   delete state.drafts[t.id]
   label=t.o+' 保存到个人经验池'
  }else if(k==='send'){
@@ -1433,7 +1556,10 @@ document.addEventListener('click',e=>{
  else if(k==='sample'){
   const field=$('#insight')
   if(field.value.trim()&&!confirm('用示例替换当前的实践经验？'))return
-  field.value=t.example;$('#compose').oninput();field.focus()
+  field.value=t.example
+  const code=$('#implementation')
+  if(!code.value){code.value=demoCode[t.id].path;code.oninput()}
+  $('#compose').oninput();field.focus()
  }
  else if(k==='backToTasks')go(state.items[id]?'#post/'+id:'#upload')
  else if(k==='edit')go('#write/'+id)
